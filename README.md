@@ -34,3 +34,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Post-deploy check
+After every deploy, confirm the security headers are served (a one-off Cloudflare 522 once returned an error page without them):
+```bash
+curl -sI https://supportpilot-ai-4nr.pages.dev/ | grep -iE "^HTTP|content-security-policy|x-frame-options|x-content-type-options"
+```
+Expect HTTP 200 and all three headers; retry once on a 5xx.

@@ -79,10 +79,10 @@ export function SupportPilot() {
           <Button className="mt-3" variant="outline" onClick={() => update((s) => ({ ...s, onboarded: true }))}>Got it</Button>
         </Card>
       )}
-      <div role="tablist" aria-label="Sections" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Sections" className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([id, label]) => (
           <button key={id} role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => setTab(id)}
-            className={cn("min-h-11 rounded-lg border px-4 text-sm", tab === id ? "border-primary bg-primary/10 font-medium" : "border-border hover:bg-muted")}>
+            className={cn("min-h-11 shrink-0 rounded-lg border px-3 text-sm", tab === id ? "border-primary bg-primary/10 font-medium" : "border-border hover:bg-muted")}>
             {label}{id === "audit" && state.audit.length ? ` (${state.audit.length})` : ""}
           </button>
         ))}
