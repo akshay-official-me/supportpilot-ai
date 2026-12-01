@@ -5,11 +5,12 @@
 Live: https://supportpilot-ai-4nr.pages.dev
 
 ## What it does
-- 18 sample tickets plus your own; every tool call is shown in a step-by-step trace.
-- Refund/cancel decisions come from **deterministic policy code**, never from the model. Over-limit, legal-threat or low-confidence tickets are escalated to a human.
-- Human approval, editable reply, validated refund amount, and an audit log (browser localStorage only).
-- Eval panel (demo agent only) and a cost-per-ticket **example** (assumptions are editable and labelled).
-- Light/dark, 360px layout, keyboard and screen-reader friendly (axe 0 violations in tests).
+A multi-page support workspace (landing, one-click demo sign-in, onboarding checklist), not a single screen:
+- **Inbox**: 40 sample tickets with saved views, search, filters, sort, SLA timers, bulk assign/close/CSV export, keyboard (j/k, a/r/e, /) and a new-ticket form.
+- **Ticket**: streamed agent trace, draft reply streamed with **citations** and **confidence**, retry, edit-and-rerun, macros, notes, timeline, approve/reject with Undo.
+- Refund/cancel decisions come from **deterministic policy code**, never the model. Over-limit, legal-threat or low-confidence tickets escalate.
+- **Knowledge** (editable FAQ the agent really uses, read-only policy), **Analytics** (real charts from this workspace's data, CSV, print/PDF), **Evals**, **Audit log** (filter, CSV), **Team** (mock roles: admin, agent, QA, viewer, enforced in the UI), **Integrations** and API keys (simulated), **Usage and billing** (sample plans, no payments), notifications, settings, reset.
+- Data persists in this browser (localStorage `supportpilot:v2`). ⌘/Ctrl+K palette, toasts, skeletons, empty and error states, light/dark, 360px, axe 0 violations on every page in tests.
 
 ## Two modes, stated honestly
 | Mode | What runs | Cost |
@@ -34,12 +35,12 @@ export NODE_ENV=development && npm i
 npm run dev            # http://localhost:3000
 npm run lint && npm test && npm run build && npm run e2e
 ```
-Static export: the site is the `out/` folder (deploy: `npx wrangler pages deploy out --project-name <name>`).
+Competitor research that shaped this build: [research/COMPETITORS.md](research/COMPETITORS.md). Static export: the site is the `out/` folder (deploy: `npx wrangler pages deploy out --project-name <name>`).
 
 ## Limits
 - Heuristic classifier is simple and will miss unusual wording; that is why low confidence escalates.
 - Live mode is only tested against mocked provider responses, not a real key.
-- Firefox, WebKit and Lighthouse were not run. Custom tickets are not persisted.
+- Firefox, WebKit and Lighthouse were not run. Everything is browser-local: no server, no real email, billing or integrations; roles are UI-enforced only.
 - The sample "today" is fixed at 2026-12-01 so return windows are reproducible.
 
 ## Post-deploy check
