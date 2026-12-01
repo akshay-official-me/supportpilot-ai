@@ -32,3 +32,9 @@ Screenshots in `docs/design-review/` (view1 home, view2 trace+approval, view3 ev
 
 ## Not verified
 Real BYOK call against OpenAI/Anthropic/Gemini (mocked only); motion/reduced-motion; Safari/WebKit and Firefox; Lighthouse not run; "Confirm hand-off" send path beyond e2e.
+
+## Re-check after redeploy (d7183e0), 1 Dec 2026 — **PASS**
+- CSP + nosniff + XFO still served on live `/` (2 curls, HTTP 200).
+- Tab row at 360px: all four tabs on one row (y=1020, 44px high, x 16→258), tablist not overflowing, page scrollWidth 360.
+- README: honest — demo is a rule-based heuristic "not an LLM", live mode "only tested against mocked provider responses", Firefox/WebKit/Lighthouse not run, sample data fictional, post-deploy header check documented. No overclaims found.
+- Not verified: that the deployed bundle is exactly d7183e0 (README-only commit; tab fix a07eef1 confirmed behaviourally).
