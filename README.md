@@ -1,39 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SupportPilot AI
 
-## Getting Started
+**Demo project** (portfolio, MIT). A support agent for a fictional online shop, **Alder & Finch**: it reads a ticket, calls tools (order lookup, FAQ, policy check), drafts a reply and **proposes** an action. A human approves before anything happens. All shop data is made up. No real customers, clients or results are behind it.
 
-First, run the development server:
+Live: https://supportpilot-ai-4nr.pages.dev
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+- 18 sample tickets plus your own; every tool call is shown in a step-by-step trace.
+- Refund/cancel decisions come from **deterministic policy code**, never from the model. Over-limit, legal-threat or low-confidence tickets are escalated to a human.
+- Human approval, editable reply, validated refund amount, and an audit log (browser localStorage only).
+- Eval panel (demo agent only) and a cost-per-ticket **example** (assumptions are editable and labelled).
+- Light/dark, 360px layout, keyboard and screen-reader friendly (axe 0 violations in tests).
+
+## Two modes, stated honestly
+| Mode | What runs | Cost |
+|---|---|---|
+| Demo (default) | Keyword **rule-based heuristic** in your browser. It is not an LLM. | None |
+| Bring your own key | Your OpenAI/Anthropic/Gemini key calls the provider **directly from your browser** for classification and drafting. The key lives in memory only, never in storage or a server. | Billed by your provider |
+
+## Architecture
+```mermaid
+flowchart LR
+  T[Ticket] --> C[Classify: heuristic or LLM]
+  C --> L[lookup_order / search_faq]
+  L --> P[check_policy: code]
+  P --> D[Draft reply: template or LLM]
+  D --> H{Human approval}
+  H --> A[Audit log]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it
+```bash
+export NODE_ENV=development && npm i
+npm run dev            # http://localhost:3000
+npm run lint && npm test && npm run build && npm run e2e
+```
+Static export: the site is the `out/` folder (deploy: `npx wrangler pages deploy out --project-name <name>`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limits
+- Heuristic classifier is simple and will miss unusual wording; that is why low confidence escalates.
+- Live mode is only tested against mocked provider responses, not a real key.
+- Firefox, WebKit and Lighthouse were not run. Custom tickets are not persisted.
+- The sample "today" is fixed at 2026-12-01 so return windows are reproducible.
 
 ## Post-deploy check
 After every deploy, confirm the security headers are served (a one-off Cloudflare 522 once returned an error page without them):
@@ -41,3 +48,6 @@ After every deploy, confirm the security headers are served (a one-off Cloudflar
 curl -sI https://supportpilot-ai-4nr.pages.dev/ | grep -iE "^HTTP|content-security-policy|x-frame-options|x-content-type-options"
 ```
 Expect HTTP 200 and all three headers; retry once on a 5xx.
+
+## License
+MIT. Built by Akshay Kumar, available for freelance AI and full-stack work.
