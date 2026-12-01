@@ -1,3 +1,36 @@
+# QA — supportpilot-ai v2 (product upgrade) — **PASS**
+Reviewer: QA Engineer 2 · 2026-12-01 · commit `0cd8497` · live https://supportpilot-ai-4nr.pages.dev · spec: PRODUCT-UPGRADE.md min bar + DESIGN-BAR.md
+
+## Evidence
+| Check | Result |
+|---|---|
+| Clean clone → `npm ci` → lint / test / build | lint 0 errors (1 warning), 33/33 unit, build OK, 15 static routes |
+| e2e (clean clone, local `out/`) | 11/11 pass, incl. axe 0 violations ×4 (light/dark × 1280/360px, all pages) |
+| `npm audit` | 0 vulnerabilities |
+| Secrets | none in git history or src; keys only in browser storage; no server code |
+| XSS | note `<img onerror>`/`<script>` renders as text, 0 dialogs; only `dangerouslySetInnerHTML` is the static theme init script |
+| CSP / headers (live) | CSP (no object, frame-ancestors none), nosniff, X-Frame DENY, referrer-policy present |
+| Live: all 10 `/app` pages + `/signin` + landing | HTTP 200, h1 renders, 0 console/page errors |
+| Approve / reject / undo | reject → toast undo → restored; reject persists after reload |
+| Edit-and-rerun | corrected customer text → draft regenerated (changed) |
+| Refund amount validation | 99999, `abc`, -5 all blocked with message |
+| Bulk actions | select → close (+undo), assign; CSV 15 rows |
+| Export | CSV inbox/audit/analytics download; formula cells prefixed `'`; Print/PDF calls print |
+| ⌘K / Ctrl+K | opens, jumps to ticket T-04 |
+| Role gating | QA role: Settings/Billing/Integrations controls disabled, Team shows admin-only notice; role persists after reload; viewer cannot approve (e2e) |
+| 360px | no horizontal overflow on landing or any app page; inbox/ticket screenshots clean |
+| Light/dark | toggle works (class `dark`), axe clean in both |
+
+## Minor, non-blocking
+1. `src/components/app/pages/settings.tsx:36` lint warning: `window.location.assign()` to an internal route → use `router.push`.
+2. Roles are enforced in UI only (documented in-app as a demo); fine for a static demo, say so in README.
+3. In shells where `NODE_ENV=production`, `npm ci` skips devDependencies and build fails; use `npm ci --include=dev` (consider noting in README).
+
+## Not verified
+Firefox/WebKit, Lighthouse, real BYOK streaming (live provider not called), real print-to-PDF output, screen-reader pass beyond axe.
+
+---
+# Earlier QA history
 # QA — supportpilot-ai (commit 8b09a2f, live https://supportpilot-ai-4nr.pages.dev) — QA Engineer 2, 1 Dec 2026
 
 **Verdict: PASS** (functional/security PASS; Design review PASS). 3 non-blocking fixes below.
