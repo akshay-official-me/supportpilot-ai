@@ -2,32 +2,8 @@
 import { useState } from "react";
 import { runEvals, type EvalReport } from "@/lib/evals";
 import { DEFAULT_COST, estimate, parseNum, type CostInputs } from "@/lib/cost";
-import type { AuditEntry } from "@/lib/store";
 import { TICKETS } from "@/lib/data";
-import { Button, Card } from "./kit/ui";
-
-export function AuditPanel({ audit, onReset }: { audit: AuditEntry[]; onReset: () => void }) {
-  return (
-    <Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">Audit log</h2>
-        <Button variant="outline" onClick={onReset}>Reset demo data</Button>
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">Every human decision is recorded here, stored only in this browser (localStorage).</p>
-      {audit.length === 0 ? <p className="mt-4 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Nothing yet. Open a ticket on the Tickets tab, run the agent and approve or reject its proposal.</p> : (
-        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Audit log table, scrollable">
-          <table className="w-full min-w-[480px] text-left text-sm">
-            <caption className="sr-only">Audit log, newest first</caption>
-            <thead><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-2 pr-3">Time (UTC)</th><th scope="col" className="pr-3">Ticket</th><th scope="col" className="pr-3">Event</th><th scope="col">Detail</th></tr></thead>
-            <tbody>{[...audit].reverse().map((a) => (
-              <tr key={a.id} className="border-b border-border align-top"><td className="py-2 pr-3 font-mono text-xs">{a.at.slice(0, 19).replace("T", " ")}</td><td className="pr-3">{a.ticketId}</td><td className="pr-3">{a.event}</td><td className="break-words">{a.detail}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-    </Card>
-  );
-}
+import { Button, Card } from "@/components/kit/ui";
 
 export function EvalPanel() {
   const [r, setR] = useState<EvalReport | null>(null);

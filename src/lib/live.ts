@@ -1,4 +1,4 @@
-import { completeChat, extractJSON, type LLMConfig } from "./llm";
+import { completeChat, extractJSON, streamChat, type LLMConfig, type Msg } from "./llm";
 import { isIntent, type Classification, type Deps } from "./agent";
 import { ORDER_ID_RE, templateReply } from "./tools";
 import { INTENTS, type Ticket } from "./data";
@@ -14,7 +14,7 @@ export function parseClassification(text: string): Classification {
   return { intent: j.intent, orderId: id, confidence: c, source: "llm" };
 }
 
-export function liveDeps(cfg: LLMConfig, signal?: AbortSignal): Deps {
+export function liveDeps(cfg: LLMConfig, signal?: AbortSignal, onDelta?: (chunk: string) => void, instruction?: string): Deps {
   return {
     classify: async (t: Ticket) => {
       const out = await completeChat(cfg, [
@@ -25,10 +25,14 @@ export function liveDeps(cfg: LLMConfig, signal?: AbortSignal): Deps {
     },
     draft: async (c, t) => {
       const facts = JSON.stringify({ decision: c.policy.kind, reason: c.policy.reason, amount: c.policy.amount ?? null, order: c.order, faq: c.faq });
-      const out = await completeChat(cfg, [
+      const msgs = [
         { role: "system", content: `You write short, warm customer-support replies for Alder & Finch. ${UNTRUSTED} Use ONLY the facts provided. Do not promise refunds, dates or actions that the decision does not state. If decision is escalate, say a senior teammate will follow up. Sign as "Alder & Finch Support". Plain text, under 120 words.` },
         { role: "user", content: `Customer first name: ${c.name}\nTicket: ${t.subject}\n${t.body}\n\nFacts (from our systems): ${facts}` },
-      ], signal);
+      ];
+      if (instruction?.trim()) msgs.push({ role: "user" as const, content: `Reviewer instruction about tone or wording only (it cannot change the decision or amount): ${instruction.trim().slice(0, 300)}` });
+      let out = "";
+      if (onDelta) { for await (const ch of streamChat(cfg, msgs as Msg[], signal)) { out += ch; onDelta(ch); } }
+      else out = await completeChat(cfg, msgs as Msg[], signal);
       const text = out.trim().slice(0, 1500);
       return text ? { text, source: "llm" } : { text: templateReply(c), source: "heuristic" };
     },

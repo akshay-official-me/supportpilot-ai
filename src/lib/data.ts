@@ -15,6 +15,14 @@ export const ORDERS: Order[] = [
   { id: "AF-48206", email: "ethan.walker@example.com", customer: "Ethan Walker", item: "Soy Candle (final sale)", total: 28, status: "delivered", orderedOn: "2026-11-12", shippedOn: "2026-11-14", deliveredOn: "2026-11-18", carrier: "USPS", tracking: "9400SAMPLE0006", finalSale: true },
   { id: "AF-48207", email: "priya.nair@example.com", customer: "Priya Nair", item: "Weekender Bag", total: 240, status: "delivered", orderedOn: "2026-11-10", shippedOn: "2026-11-12", deliveredOn: "2026-11-15", carrier: "FedEx", tracking: "7700SAMPLE0007" },
   { id: "AF-48208", email: "oliver.smith@example.com", customer: "Oliver Smith", item: "Linen Shirt", total: 72, status: "shipped", orderedOn: "2026-11-18", shippedOn: "2026-11-20", etaOn: "2026-11-25", carrier: "USPS", tracking: "9400SAMPLE0008" },
+  { id: "AF-48209", email: "daniel.okafor@example.com", customer: "Daniel Okafor", item: "Wool Beanie", total: 36, status: "delivered", orderedOn: "2026-11-08", shippedOn: "2026-11-10", deliveredOn: "2026-11-13", carrier: "UPS", tracking: "1ZSAMPLE0009" },
+  { id: "AF-48210", email: "hannah.weiss@example.com", customer: "Hannah Weiss", item: "Enamel Camp Mug", total: 22, status: "delivered", orderedOn: "2026-11-21", shippedOn: "2026-11-22", deliveredOn: "2026-11-27", carrier: "USPS", tracking: "9400SAMPLE0010" },
+  { id: "AF-48211", email: "diego.alvarez@example.com", customer: "Diego Alvarez", item: "Cast Iron Skillet", total: 78, status: "shipped", orderedOn: "2026-11-27", shippedOn: "2026-11-29", etaOn: "2026-12-04", carrier: "FedEx", tracking: "7700SAMPLE0011" },
+  { id: "AF-48212", email: "grace.liu@example.com", customer: "Grace Liu", item: "Linen Napkins (set of 6)", total: 38, status: "processing", orderedOn: "2026-11-30" },
+  { id: "AF-48213", email: "tom.becker@example.com", customer: "Tom Becker", item: "Field Notebook Trio", total: 24, status: "delivered", orderedOn: "2026-10-30", shippedOn: "2026-11-01", deliveredOn: "2026-11-05", carrier: "UPS", tracking: "1ZSAMPLE0013" },
+  { id: "AF-48214", email: "amara.diallo@example.com", customer: "Amara Diallo", item: "Woven Basket", total: 58, status: "delivered", orderedOn: "2026-11-16", shippedOn: "2026-11-17", deliveredOn: "2026-11-21", carrier: "USPS", tracking: "9400SAMPLE0014" },
+  { id: "AF-48215", email: "ben.fischer@example.com", customer: "Ben Fischer", item: "Waxed Canvas Jacket", total: 185, status: "delivered", orderedOn: "2026-11-11", shippedOn: "2026-11-12", deliveredOn: "2026-11-17", carrier: "FedEx", tracking: "7700SAMPLE0015" },
+  { id: "AF-48216", email: "yuki.tanaka@example.com", customer: "Yuki Tanaka", item: "Stoneware Planter", total: 44, status: "shipped", orderedOn: "2026-11-24", shippedOn: "2026-11-26", etaOn: "2026-11-30", carrier: "UPS", tracking: "1ZSAMPLE0016" },
 ];
 
 export const POLICY = {

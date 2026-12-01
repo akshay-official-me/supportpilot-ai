@@ -47,10 +47,13 @@ export function checkPolicy(intent: Intent, order: Order | null): PolicyResult {
 }
 
 /** Tool: search the FAQ by word overlap. */
+let faqList = FAQ;
+/** The knowledge base page edits this list; the agent searches the live copy. */
+export const setFaq = (l: { q: string; a: string }[]) => { faqList = l; };
 export function searchFaq(text: string): { q: string; a: string } | null {
   const words = new Set(text.toLowerCase().match(/[a-z]{4,}/g) ?? []);
   let best: { q: string; a: string } | null = null, bestScore = 0;
-  for (const f of FAQ) {
+  for (const f of faqList) {
     const score = (f.q.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => words.has(w)).length;
     if (score > bestScore) { best = f; bestScore = score; }
   }
