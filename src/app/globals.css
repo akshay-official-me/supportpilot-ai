@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Alder & Finch palette: warm paper + forest ink + clay accent. Dark is designed separately (charcoal-moss), not inverted. */
+:root {
+  --background: #f6f1e7;
+  --foreground: #1c2822;
+  --muted: #ece5d6;
+  --muted-foreground: #596158;
+  --card: #fffcf6;
+  --border: #d9cfba;
+  --primary: #1f4d3a;
+  --primary-foreground: #fffcf6;
+  --accent: #a94d25;
+  --ring: #a94d25;
+}
+.dark {
+  --background: #121717;
+  --foreground: #ebe5d8;
+  --muted: #202827;
+  --muted-foreground: #a3aca4;
+  --card: #1a2120;
+  --border: #2d3836;
+  --primary: #86cfa9;
+  --primary-foreground: #0d1812;
+  --accent: #e6935f;
+  --ring: #e6935f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+}
+
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; font-optical-sizing: auto; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+button, a, input, textarea, select { transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease, transform 180ms ease; }
+button:not(:disabled):active { transform: translateY(1px); }
+.paper { background-image: radial-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px); background-size: 18px 18px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
