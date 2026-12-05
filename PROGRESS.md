@@ -3,5 +3,6 @@ Done (1 Dec 2026): v2 product upgrade built to PRODUCT-UPGRADE.md: landing, demo
 Research: research/COMPETITORS.md (Fin, Zendesk, Decagon, Gorgias, Front).
 Gates: lint 0 errors, 33 unit, build, 11 e2e (chromium) incl. axe 0 on every page, light+dark, 1280+360px, no horizontal scroll.
 Decisions: policy stays code; demo = labelled heuristic; sample clock starts 2026-12-01 then runs live; static export so ticket is ?t=ID.
+Design pass (6 Dec 2026 IST, QA design audit): opens on a full-height 3-pane inbox with icon rail (bottom bar on phones), no overview/welcome modal, filters behind one button, plain agent step names, open tickets pre-worked and fresh (state key v3), evals shown on arrival, HTML day columns, new landing, Gabarito/Onest. Gates: 33 unit, 12 e2e. Not yet re-scored by QA.
 Known: BYOK tested only with mocks; Firefox/WebKit/Lighthouse not run; roles UI-only; integrations/billing simulated.
 Next: QA PASS on the v2 deploy; run the README CSP check after each deploy.

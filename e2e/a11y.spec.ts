@@ -10,7 +10,7 @@ for (const scheme of ["light", "dark"] as const) for (const width of [1280, 360]
     const page = await browser.newPage({ baseURL: "http://localhost:4391", reducedMotion: "reduce", colorScheme: scheme, viewport: { width, height: 900 } });
     await page.addInitScript((s) => localStorage.setItem("theme", s), scheme);
     await signIn(page);
-    for (const p of ["/", "/signin/", "/app/", "/app/inbox/?t=T-02", "/app/knowledge/", "/app/analytics/", "/app/audit/", "/app/team/", "/app/integrations/", "/app/billing/", "/app/settings/"]) {
+    for (const p of ["/", "/signin/", "/app/", "/app/inbox/?t=T-02", "/app/knowledge/", "/app/analytics/", "/app/evals/", "/app/audit/", "/app/team/", "/app/integrations/", "/app/billing/", "/app/settings/"]) {
       await page.goto(p);
       await expect(page.getByRole("heading").first()).toBeVisible();
       if (p.includes("?t=")) {

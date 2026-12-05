@@ -7,12 +7,12 @@ Live: https://supportpilot-ai-4nr.pages.dev
 **Source:** https://github.com/akshay-official-me/supportpilot-ai
 
 ## What it does
-A multi-page support workspace (landing, one-click demo sign-in, onboarding checklist), not a single screen:
+A multi-page support workspace (landing, one-click demo sign-in) that opens straight into a three-pane inbox, with an optional demo tour:
 - **Inbox**: 40 sample tickets with saved views, search, filters, sort, SLA timers, bulk assign/close/CSV export, keyboard (j/k, a/r/e, /) and a new-ticket form.
 - **Ticket**: streamed agent trace, draft reply streamed with **citations** and **confidence**, retry, edit-and-rerun, macros, notes, timeline, approve/reject with Undo.
 - Refund/cancel decisions come from **deterministic policy code**, never the model. Over-limit, legal-threat or low-confidence tickets escalate.
 - **Knowledge** (editable FAQ the agent really uses, read-only policy), **Analytics** (real charts from this workspace's data, CSV, print/PDF), **Evals**, **Audit log** (filter, CSV), **Team** (mock roles: admin, agent, QA, viewer, enforced in the UI), **Integrations** and API keys (simulated), **Usage and billing** (sample plans, no payments), notifications, settings, reset.
-- Data persists in this browser (localStorage `supportpilot:v2`). ⌘/Ctrl+K palette, toasts, skeletons, empty and error states, light/dark, 360px, axe 0 violations on every page in tests.
+- Data persists in this browser (localStorage `supportpilot:v3`). ⌘/Ctrl+K palette, toasts, skeletons, empty and error states, light/dark, 360px, axe 0 violations on every page in tests.
 
 ## Two modes, stated honestly
 | Mode | What runs | Cost |

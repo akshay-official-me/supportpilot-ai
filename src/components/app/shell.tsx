@@ -13,7 +13,6 @@ import { ToastProvider, useToast } from "@/components/kit/toast";
 import { WorkspaceCtx } from "./workspace";
 
 const NAV = [
-  { href: "/app/", label: "Overview", icon: "home" },
   { href: "/app/inbox/", label: "Inbox", icon: "inbox" },
   { href: "/app/knowledge/", label: "Knowledge", icon: "book" },
   { href: "/app/analytics/", label: "Analytics", icon: "chart" },
@@ -26,7 +25,6 @@ const NAV2 = [
   { href: "/app/billing/", label: "Usage & billing", icon: "card" },
   { href: "/app/settings/", label: "Settings", icon: "gear" },
 ] as const;
-const LABELS: Record<string, string> = { app: "Workspace", inbox: "Inbox", knowledge: "Knowledge", analytics: "Analytics", evals: "Evals", audit: "Audit log", team: "Team", integrations: "Integrations & API", billing: "Usage & billing", settings: "Settings" };
 
 export function AppShell({ children }: { children: ReactNode }) {
   return <ToastProvider><Inner>{children}</Inner></ToastProvider>;
@@ -36,16 +34,14 @@ function Inner({ children }: { children: ReactNode }) {
   const [s, update] = useDb();
   const router = useRouter();
   const path = usePathname();
-  const [crumb, setCrumb] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
-  const [bell, setBell] = useState(false);
   const [tick, setTick] = useState(0);
   useEffect(() => { const t = setInterval(() => setTick((x) => x + 1), 30_000); return () => clearInterval(t); }, []);
   useEffect(() => { if (s && !s.me) router.replace("/signin/"); }, [s, router]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setNavOpen(false); setBell(false); }, [path]);
+  useEffect(() => { setNavOpen(false); }, [path]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -61,79 +57,61 @@ function Inner({ children }: { children: ReactNode }) {
   if (!s || !s.me) {
     return (
       <div className="flex min-h-screen" aria-busy="true" aria-label="Loading workspace">
-        <div className="hidden w-60 shrink-0 border-r border-border bg-sidebar p-4 lg:block">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="mb-3 h-8" />)}</div>
+        <div className="hidden w-[76px] shrink-0 bg-rail lg:block" />
+        <div className="hidden w-[340px] shrink-0 space-y-3 border-r border-border p-4 lg:block">{Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>
         <div className="flex-1 space-y-4 p-6"><Skeleton className="h-8 w-1/3" /><Skeleton className="h-28" /><Skeleton className="h-64" /></div>
       </div>
     );
   }
   const user = me(s)!;
-  const unread = s.notices.filter((n) => !n.read).length;
   const openCount = filterTickets(s, defaultFilters()).length;
-  const segs = path.split("/").filter(Boolean);
-  const crumbs = segs.map((seg, i) => ({ label: LABELS[seg] ?? seg, href: "/" + segs.slice(0, i + 1).join("/") + "/" })).filter((c) => c.href !== "/app/" || segs.length === 1);
-  const active = (h: string) => (h === "/app/" ? path === "/app/" : path.startsWith(h));
-
-  const navLink = (n: { href: string; label: string; icon: string }) => (
-    <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}
-      className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm", active(n.href) ? "bg-primary/12 font-semibold text-primary" : "text-foreground/80 hover:bg-muted")}>
-      <Icon name={n.icon} /><span className="flex-1">{n.label}</span>
-      {n.label === "Inbox" && openCount > 0 && <span className="tnum rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-background">{openCount}</span>}
+  const isInbox = path === "/app/" || path.startsWith("/app/inbox");
+  const active = (h: string) => (h === "/app/inbox/" ? isInbox : path.startsWith(h));
+  const moreActive = NAV2.some((n) => active(n.href));
+  const item = (n: { href: string; label: string; icon: string }, cls: string, on: string) => (
+    <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cn("relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] leading-tight", cls, active(n.href) && on)}>
+      <Icon name={n.icon} /><span>{n.label}</span>
+      {n.icon === "inbox" && openCount > 0 && <span className="tnum absolute right-1 top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[10px] font-bold text-background">{openCount}</span>}
     </Link>
   );
-  const sidebar = (
-    <nav aria-label="Main" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
-      <Link href="/app/" className="mb-3 flex min-h-11 items-center gap-2.5 px-2"><Mark /><span className="font-display text-lg font-semibold">SupportPilot</span></Link>
-      {NAV.map(navLink)}
-      <p className="mt-4 px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Workspace</p>
-      {NAV2.map(navLink)}
-      <div className="mt-auto rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
-        <p className="font-medium text-foreground">{s.settings.workspace}</p>
-        <p>Sample data · fictional shop</p>
-        <p className="mt-1">Press <kbd className="rounded border border-border px-1">⌘K</kbd> or <kbd className="rounded border border-border px-1">?</kbd></p>
-      </div>
-    </nav>
+  const moreButton = (cls: string) => (
+    <button onClick={() => setNavOpen(true)} aria-haspopup="dialog" className={cn("flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] leading-tight", cls)}><Icon name="menu" /><span>More</span></button>
   );
 
   return (
-    <WorkspaceCtx.Provider value={{ s, update, now, setCrumb, openPalette }}>
+    <WorkspaceCtx.Provider value={{ s, update, now, openPalette }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">Skip to content</a>
-      <div className="flex min-h-screen">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-sidebar lg:block">{sidebar}</aside>
+      <div className="app-frame flex min-h-screen flex-col lg:h-dvh lg:flex-row lg:overflow-hidden">
+        <aside className="rail relative z-30 hidden w-[76px] shrink-0 flex-col items-center gap-1 bg-rail py-3 text-rail-fg lg:flex">
+          <Link href="/app/" aria-label="SupportPilot inbox" className="mb-2 flex min-h-11 items-center"><Mark /></Link>
+          <nav aria-label="Main" className="flex min-h-0 w-full flex-1 flex-col gap-1 overflow-y-auto px-1.5">
+            {NAV.map((n) => item({ ...n, label: n.label === "Audit log" ? "Audit" : n.label }, "hover:bg-rail-on", "bg-rail-on font-semibold text-white"))}
+            {moreButton(cn("hover:bg-rail-on", moreActive && "bg-rail-on font-semibold text-white"))}
+          </nav>
+          <Utilities s={s} user={user} update={update} now={now} openPalette={openPalette} rail />
+        </aside>
+        <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-1 border-b border-border bg-background px-3 lg:hidden">
+          <Link href="/app/" className="flex min-h-11 min-w-0 items-center gap-2"><Mark /><span className="truncate font-display text-lg font-semibold">SupportPilot</span></Link>
+          <div className="flex items-center gap-1"><Utilities s={s} user={user} update={update} now={now} openPalette={openPalette} /></div>
+        </header>
+        <main id="main" className="min-w-0 flex-1 pb-20 lg:overflow-y-auto lg:pb-0" tabIndex={-1}>
+          {isInbox ? children : <div className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-8">{children}</div>}
+        </main>
+        <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-border bg-card px-1 py-1 lg:hidden">
+          {NAV.slice(0, 4).map((n) => item(n, "text-muted-foreground", "bg-primary/12 font-semibold text-primary"))}
+          {moreButton("text-muted-foreground")}
+        </nav>
         {navOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation" onKeyDown={(e) => e.key === "Escape" && setNavOpen(false)}>
+          <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Navigation" onKeyDown={(e) => e.key === "Escape" && setNavOpen(false)}>
             <button className="absolute inset-0 bg-black/50" aria-label="Close navigation" onClick={() => setNavOpen(false)} />
-            <div className="slidein absolute inset-y-0 left-0 w-72 max-w-[85%] bg-sidebar shadow-xl">{sidebar}</div>
+            <nav aria-label="All pages" className="slidein absolute inset-y-0 right-0 flex w-72 max-w-[85%] flex-col gap-1 overflow-y-auto bg-card p-3 shadow-xl lg:left-[76px] lg:right-auto">
+              {[...NAV, ...NAV2].map((n, i) => (
+                <Link key={n.href} href={n.href} autoFocus={i === 0} aria-current={active(n.href) ? "page" : undefined} onClick={() => setNavOpen(false)} className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm", active(n.href) ? "bg-primary/12 font-semibold text-primary" : "hover:bg-muted")}><Icon name={n.icon} />{n.label}</Link>
+              ))}
+              <p className="mt-auto px-3 pt-4 text-xs text-muted-foreground">{s.settings.workspace} · sample data, fictional shop.<br />Press ⌘K to search or ? for shortcuts.</p>
+            </nav>
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur sm:px-5">
-            <button className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card lg:hidden" aria-label="Open navigation" onClick={() => setNavOpen(true)}><Icon name="menu" /></button>
-            <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 text-sm sm:block">
-              <ol className="flex items-center gap-1.5 text-muted-foreground">
-                {crumbs.map((c, i) => (
-                  <li key={c.href} className="flex items-center gap-1.5">
-                    {i > 0 && <Icon name="chevron" size={12} />}
-                    {i === crumbs.length - 1 && !crumb ? <span aria-current="page" className="font-medium text-foreground">{c.label}</span> : <Link href={c.href} className="hover:text-foreground hover:underline">{c.label}</Link>}
-                  </li>
-                ))}
-                {crumb && <li className="flex items-center gap-1.5"><Icon name="chevron" size={12} /><span aria-current="page" className="font-medium text-foreground">{crumb}</span></li>}
-              </ol>
-            </nav>
-            <div className="flex-1 sm:hidden" />
-            <button onClick={() => setPalette(true)} className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground hover:bg-muted" aria-label="Open command palette">
-              <Icon name="search" size={16} /><span className="hidden md:inline">Search or jump to…</span><kbd className="hidden rounded border border-border px-1.5 text-xs md:inline">⌘K</kbd>
-            </button>
-            <div className="relative">
-              <button onClick={() => setBell((b) => !b)} className="relative flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} aria-expanded={bell}>
-                <Icon name="bell" />{unread > 0 && <span className="tnum absolute -right-1 -top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[11px] font-bold text-background">{unread}</span>}
-              </button>
-              {bell && <NoticePanel s={s} update={update} now={now} close={() => setBell(false)} />}
-            </div>
-            <ThemeToggle />
-            <UserMenu s={s} user={user} />
-          </header>
-          <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 sm:px-6" tabIndex={-1}>{children}</main>
-        </div>
       </div>
       <Palette open={palette} onClose={() => setPalette(false)} s={s} now={now} />
       <Dialog open={help} onClose={() => setHelp(false)} title="Keyboard shortcuts">
@@ -147,7 +125,29 @@ function Inner({ children }: { children: ReactNode }) {
   );
 }
 
-function UserMenu({ s, user }: { s: State; user: ReturnType<typeof me> & object }) {
+function Utilities({ s, user, update, now, openPalette, rail }: { s: State; user: NonNullable<ReturnType<typeof me>>; update: (f: (s: State) => State) => void; now: number; openPalette: () => void; rail?: boolean }) {
+  const [bell, setBell] = useState(false);
+  const path = usePathname();
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setBell(false); }, [path]);
+  const unread = s.notices.filter((n) => !n.read).length;
+  const btn = cn("relative flex min-h-11 min-w-11 items-center justify-center rounded-xl", rail ? "hover:bg-rail-on" : "hover:bg-muted");
+  return (
+    <>
+      <button onClick={openPalette} className={btn} aria-label="Open command palette" title="Search (⌘K)"><Icon name="search" /></button>
+      <div className="relative">
+        <button onClick={() => setBell((b) => !b)} className={btn} aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} aria-expanded={bell}>
+          <Icon name="bell" />{unread > 0 && <span className="tnum absolute right-0.5 top-0.5 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-bold text-background">{unread}</span>}
+        </button>
+        {bell && <NoticePanel s={s} update={update} now={now} close={() => setBell(false)} pos={rail ? "fixed bottom-3 left-[84px]" : "fixed right-3 top-14"} />}
+      </div>
+      <ThemeToggle />
+      <UserMenu s={s} user={user} pos={rail ? "fixed bottom-3 left-[84px]" : "absolute right-0 top-12"} />
+    </>
+  );
+}
+
+function UserMenu({ s, user, pos }: { s: State; user: NonNullable<ReturnType<typeof me>>; pos: string }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
@@ -163,7 +163,7 @@ function UserMenu({ s, user }: { s: State; user: ReturnType<typeof me> & object 
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Account menu for ${user.name}`} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{initials}</button>
       {open && (
-        <div className="absolute right-0 top-12 z-40 w-64 rounded-xl border border-border bg-card p-2 shadow-xl">
+        <div className={cn("z-40 w-64 rounded-xl border border-border bg-card p-2 text-foreground shadow-xl", pos)}>
           <div className="px-3 py-2"><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-muted-foreground">{user.email}</p><p className="mt-1 text-xs">Role: {ROLE_LABEL[user.role]}</p></div>
           <Link href="/app/settings/" className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-muted"><Icon name="gear" size={16} />Settings</Link>
           <button className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm hover:bg-muted" onClick={() => { void s; router.push("/signin/?out=1"); }}><Icon name="logout" size={16} />Sign out</button>
@@ -173,10 +173,10 @@ function UserMenu({ s, user }: { s: State; user: ReturnType<typeof me> & object 
   );
 }
 
-function NoticePanel({ s, update, now, close }: { s: State; update: (f: (s: State) => State) => void; now: number; close: () => void }) {
+function NoticePanel({ s, update, now, close, pos }: { s: State; update: (f: (s: State) => State) => void; now: number; close: () => void; pos: string }) {
   const router = useRouter();
   return (
-    <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-24px))] rounded-xl border border-border bg-card shadow-xl" role="region" aria-label="Notifications">
+    <div className={cn("z-40 w-[min(22rem,calc(100vw-24px))] rounded-xl border border-border bg-card text-foreground shadow-xl", pos)} role="region" aria-label="Notifications">
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5"><p className="text-sm font-semibold">Notifications</p>
         <button className="min-h-9 text-xs text-accent underline" onClick={() => update((x) => ({ ...x, notices: x.notices.map((n) => ({ ...n, read: true })) }))}>Mark all read</button></div>
       <ul className="max-h-80 overflow-y-auto">

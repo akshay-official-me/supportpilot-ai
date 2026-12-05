@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { DM_Mono, DM_Sans, Fraunces } from "next/font/google";
+import { Fira_Mono, Gabarito, Onest } from "next/font/google";
 import { AISettingsProvider } from "@/lib/ai-settings";
 import { themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
 // next/font downloads these free fonts at build time and self-hosts them: no CDN request at runtime.
-const sans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
-const display = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
-const mono = DM_Mono({ variable: "--font-dm-mono", subsets: ["latin"], weight: ["400", "500"] });
+const sans = Onest({ variable: "--font-onest", subsets: ["latin"] });
+const display = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
+const mono = Fira_Mono({ variable: "--font-fira-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: "SupportPilot AI: AI customer-support agent with human approval (demo)",

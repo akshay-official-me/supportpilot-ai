@@ -1,3 +1,4 @@
-import { OverviewPage } from "@/components/app/pages/overview";
-export const metadata = { title: "Overview · SupportPilot AI demo" };
-export default function Page() { return <OverviewPage />; }
+import { Suspense } from "react";
+import { InboxPage } from "@/components/app/inbox";
+export const metadata = { title: "Inbox · SupportPilot AI demo" };
+export default function Page() { return <Suspense fallback={<h1 className="sr-only">Inbox</h1>}><InboxPage /></Suspense>; }

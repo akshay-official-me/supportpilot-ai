@@ -18,7 +18,7 @@ const FEATURES = [
   ["key", "Bring your own model key", "Runs offline in a labelled rule-based demo mode, or streams from OpenAI, Anthropic or Gemini with your key."],
 ] as const;
 const ROWS = [
-  ["See why the agent decided", "Every tool call, source and confidence on screen", "Often a summary or a score"],
+  ["See why the agent decided", "Every step, source and confidence on screen", "Often a summary or a score"],
   ["Who decides a refund", "Policy code + a human approval", "The model, within a prompt"],
   ["How you pay", "Flat plan, no per-resolution fee", "Seats + add-ons + per-outcome fees"],
   ["Try it first", "Free demo, no key, no sign-up", "Sales call or trial setup"],
@@ -34,39 +34,44 @@ export function Landing() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">Skip to content</a>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" className="flex items-center gap-2.5"><Mark /><span className="font-display text-lg font-semibold">SupportPilot</span></Link>
-          <nav aria-label="Site" className="flex items-center gap-1 text-sm">
+        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
+          <Link href="/" className="flex items-center gap-2.5"><Mark /><span className="font-display text-base font-semibold sm:text-lg">SupportPilot</span></Link>
+          <nav aria-label="Site" className="flex items-center text-sm sm:gap-1">
             <a href="#how" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-muted sm:inline-flex">How it works</a>
             <a href="#pricing" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-muted sm:inline-flex">Pricing</a>
-            <a href="https://github.com/akshay-official-me/supportpilot-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-muted"><GitHubIcon /><span className="hidden sm:inline">GitHub</span></a>
+            <a href="https://github.com/akshay-official-me/supportpilot-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-muted sm:px-3"><GitHubIcon /><span className="hidden sm:inline">GitHub</span></a>
             <ThemeToggle />
-            <Link href="/signin/" className="ml-1 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">Open demo</Link>
+            <Link href="/signin/" className="ml-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-primary px-3 sm:px-4 font-medium text-primary-foreground hover:opacity-90">Open demo</Link>
           </nav>
         </div>
       </header>
       <main id="main">
-        <section className="paper border-b border-border">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">Support agent for online shops · demo with sample data</p>
-              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.1] sm:text-5xl">Answer routine tickets in seconds. A person approves every refund.</h1>
-              <p className="mt-4 max-w-xl text-lg text-muted-foreground">SupportPilot reads the ticket, checks the order and your policy, drafts a reply with its sources, and waits for a human click before any money moves.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/signin/" className="inline-flex min-h-12 items-center rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:opacity-90">Open the live demo</Link>
-                <a href="#how" className="inline-flex min-h-12 items-center rounded-lg border border-border bg-card px-6 font-medium hover:bg-muted">See how it works</a>
+        <section className="border-b border-border bg-rail text-rail-fg">
+          <div className="mx-auto max-w-6xl px-4 pt-14 lg:pt-20">
+            <h1 className="max-w-3xl font-display text-4xl font-semibold leading-[1.05] text-white sm:text-6xl">Answer routine tickets in seconds. A person approves every refund.</h1>
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+              <p className="max-w-xl text-lg">SupportPilot reads the ticket, checks the order and your policy, drafts a reply with its sources, and waits for a human click before any money moves.</p>
+              <div className="rail">
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/signin/" className="inline-flex min-h-12 items-center rounded-lg bg-[#fffcf6] px-6 font-semibold text-[#17362a] hover:opacity-90">Open the live demo</Link>
+                  <a href="#how" className="inline-flex min-h-12 items-center rounded-lg border border-white/30 px-6 font-medium text-white hover:bg-white/10">See how it works</a>
+                </div>
+                <p className="mt-2 text-xs">No sign-up or key. Sample workspace for a made-up shop, Alder &amp; Finch.</p>
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">No sign-up, no key, no card. Opens a sample workspace for the fictional shop Alder &amp; Finch.</p>
             </div>
             <Preview />
           </div>
         </section>
 
-        <section id="how" className="mx-auto max-w-6xl px-4 py-16" aria-labelledby="how-h">
-          <h2 id="how-h" className="font-display text-3xl font-semibold">From ticket to approved reply</h2>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section id="how" className="mx-auto max-w-3xl px-4 py-16" aria-labelledby="how-h">
+          <h2 id="how-h" className="font-display text-3xl font-semibold">One ticket, start to finish</h2>
+          <ol className="mt-8">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="rounded-xl border border-border bg-card p-5"><span className="font-mono text-xs text-accent">0{i + 1}</span><h3 className="mt-2 font-display text-lg font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>
+              <li key={t} className="relative flex gap-4 pb-8 last:pb-0">
+                {i < STEPS.length - 1 && <span aria-hidden className="absolute bottom-0 left-[17px] top-9 w-px bg-border" />}
+                <span className="tnum flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-card text-sm font-semibold text-primary" aria-hidden>{i + 1}</span>
+                <div><h3 className="pt-1 font-display text-xl font-semibold">{t}</h3><p className="mt-1 text-muted-foreground">{d}</p></div>
+              </li>
             ))}
           </ol>
         </section>
@@ -74,9 +79,9 @@ export function Landing() {
         <section className="border-y border-border bg-sidebar" aria-labelledby="feat-h">
           <div className="mx-auto max-w-6xl px-4 py-16">
             <h2 id="feat-h" className="font-display text-3xl font-semibold">What is inside</h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid gap-x-10 sm:grid-cols-2">
               {FEATURES.map(([i, t, d]) => (
-                <li key={t} className="rounded-xl border border-border bg-card p-5"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/12 text-primary"><Icon name={i} /></span><h3 className="mt-3 font-display text-lg font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>
+                <li key={t} className="flex gap-3 border-t border-border py-5"><Icon name={i} className="mt-1 shrink-0 text-primary" /><div><h3 className="font-display text-lg font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></div></li>
               ))}
             </ul>
           </div>
@@ -124,23 +129,24 @@ export function Landing() {
   );
 }
 
-/** Static product preview drawn in HTML so it follows the theme. Decorative. */
+/** A real fragment of the product (list, conversation, agent trail), drawn in HTML so it follows the theme. Decorative. */
 function Preview() {
+  const queue = [["Maya Chen", "Return my blanket", "Refund $89.00"], ["Liam Ortiz", "Where is my bottle?", "Reply ready"], ["Aisha Khan", "Refund for mugs", "Reply ready"], ["Noah Brooks", "Cancel please", "Cancellation"]];
+  const trail = [["Read the ticket", "Return / refund · 90% sure"], ["Found order AF-48201", "Delivered 11 days ago"], ["Checked the policy", "Refund allowed ($89.00)"], ["Wrote a draft reply", "Waiting for a person"]];
   return (
-    <div aria-hidden className="rounded-2xl border border-border bg-card p-3 shadow-lg">
-      <div className="flex items-center gap-1.5 border-b border-border px-1 pb-2"><span className="h-2.5 w-2.5 rounded-full bg-bad/60" /><span className="h-2.5 w-2.5 rounded-full bg-warn/60" /><span className="h-2.5 w-2.5 rounded-full bg-ok/60" /><span className="ml-2 font-mono text-[11px] text-muted-foreground">Inbox · T-01</span></div>
-      <div className="grid grid-cols-[0.8fr_1.4fr] gap-3 pt-3 text-xs">
-        <ul className="space-y-1.5">
-          {[["Return my blanket", "Refund", true], ["Where is my bottle?", "Reply", false], ["Refund for mugs", "Reply", false], ["Cancel please", "Cancel", false]].map(([s, b, a]) => (
-            <li key={s as string} className={`rounded-lg border p-2 ${a ? "border-primary bg-primary/10" : "border-border"}`}><p className="truncate font-medium">{s}</p><p className="text-[11px] text-muted-foreground">{b}</p></li>
-          ))}
-        </ul>
-        <div className="space-y-2">
-          <div className="rounded-lg border border-border p-2.5"><p className="font-medium">lookup_order → AF-48201 · delivered 11 days ago</p><p className="mt-0.5 text-muted-foreground">check_policy → REFUND $89.00 [returns]</p></div>
-          <div className="rounded-lg border border-border p-2.5"><p className="mb-1 flex items-center justify-between font-medium"><span>Draft reply</span><span className="rounded-full bg-ok-bg px-2 py-0.5 text-[11px] text-ok">Confidence 90%</span></p><p className="text-muted-foreground">Hi Maya, I&apos;m sorry it didn&apos;t suit. I&apos;ve issued a full refund of $89.00 for order AF-48201…</p><div className="mt-2 flex gap-1.5"><span className="rounded bg-muted px-1.5 py-0.5">Policy · Returns</span><span className="rounded bg-muted px-1.5 py-0.5">Order AF-48201</span></div></div>
-          <div className="flex gap-2"><span className="rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground">Approve refund</span><span className="rounded-lg border border-border px-3 py-1.5">Edit</span></div>
-        </div>
+    <div aria-hidden className="mt-12 grid grid-cols-1 overflow-hidden rounded-t-2xl border border-b-0 border-white/20 bg-card text-left text-[13px] text-foreground sm:grid-cols-[1fr_1.4fr] lg:grid-cols-[1fr_1.6fr_1.1fr]">
+      <ul className="hidden border-r border-border sm:block">
+        {queue.map(([n, s, chip], i) => (
+          <li key={s} className={`border-b border-l-[3px] border-b-border px-3 py-3 ${i === 0 ? "border-l-primary bg-primary/10" : "border-l-transparent"}`}><p className="text-xs text-muted-foreground">{n}</p><p className="truncate font-semibold">{s}</p><p className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-xs">{chip}</p></li>
+        ))}
+      </ul>
+      <div className="min-w-0 space-y-3 bg-background p-4">
+        <p className="rounded-2xl rounded-tl-sm border border-border bg-card p-3">Hi, I&apos;d like to return the wool blanket from order AF-48201. Can I get a refund?</p>
+        <div className="ml-4 rounded-2xl rounded-tr-sm border-2 border-primary/40 bg-card p-3"><p className="font-semibold">Proposed: refund $89.00</p><p className="mt-1 text-muted-foreground">Hi Maya, I&apos;m sorry about that. I&apos;ve issued a full refund of $89.00 for order AF-48201…</p><div className="mt-2 flex flex-wrap gap-2"><span className="rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground">Approve refund &amp; send</span><span className="rounded-lg border border-border px-3 py-1.5">Reject</span></div></div>
       </div>
+      <ol className="col-span-full border-t border-border bg-sidebar p-4 lg:col-span-1 lg:border-l lg:border-t-0">
+        {trail.map(([h, d]) => <li key={h} className="flex gap-2.5 pb-3 last:pb-0"><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" /><span><span className="block font-semibold">{h}</span><span className="text-muted-foreground">{d}</span></span></li>)}
+      </ol>
     </div>
   );
 }

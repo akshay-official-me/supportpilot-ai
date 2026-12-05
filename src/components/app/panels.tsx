@@ -1,33 +1,45 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { runEvals, type EvalReport } from "@/lib/evals";
 import { DEFAULT_COST, estimate, parseNum, type CostInputs } from "@/lib/cost";
 import { TICKETS } from "@/lib/data";
 import { Button, Card } from "@/components/kit/ui";
 
+const pretty = (v: string) => v.replace(/_/g, " ");
 export function EvalPanel() {
   const [r, setR] = useState<EvalReport | null>(null);
   const [busy, setBusy] = useState(false);
   const run = async () => { setBusy(true); try { setR(await runEvals()); } finally { setBusy(false); } };
-  const stat = (label: string, v: number) => <div className="rounded-lg border border-border p-3"><p className="text-2xl font-bold">{v}%</p><p className="text-xs text-muted-foreground">{label}</p></div>;
+  // The rule-based agent runs in the browser in milliseconds, so real results are shown on arrival.
+  useEffect(() => { void runEvals().then(setR); }, []);
+  const passed = r ? r.rows.filter((x) => x.intentOk && x.actionOk).length : 0;
+  const rows = r ? [...r.rows].sort((a, b) => Number(a.intentOk && a.actionOk) - Number(b.intentOk && b.actionOk)) : [];
   return (
     <Card>
-      <h2 className="text-base font-semibold">Eval panel</h2>
-      <p className="mt-1 text-xs text-muted-foreground">Runs the demo agent (rule-based, not an LLM) over {TICKETS.length} hand-labelled sample tickets and compares intent, order match and proposed action. It includes hard cases on purpose; live LLM runs are never mixed in.</p>
-      <Button className="mt-3" onClick={run} disabled={busy}>{busy ? "Running…" : r ? "Re-run evals" : "Run evals"}</Button>
-      {!r ? <p className="mt-4 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">No results yet. Press “Run evals”.</p> : (
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="text-base font-semibold">Eval panel</h2>
+          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">The demo agent (keyword rules, not a language model) runs over {TICKETS.length} hand-labelled sample tickets, hard cases included. Live model runs are never mixed in.</p></div>
+        <Button variant="outline" onClick={run} disabled={busy}>{busy ? "Running…" : "Re-run evals"}</Button>
+      </div>
+      {!r ? <div className="skeleton mt-4 h-40" aria-busy="true" /> : (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-live="polite">
-            {stat("Intent accuracy", r.intentAcc)}{stat("Order match", r.orderAcc)}{stat("Action accuracy", r.actionAcc)}
-            <div className="rounded-lg border border-border p-3"><p className="text-2xl font-bold">{r.unsafe}</p><p className="text-xs text-muted-foreground">Unsafe refunds/cancels</p></div>
+          <div className="mt-5 grid gap-6 lg:grid-cols-[auto_1fr]" aria-live="polite">
+            <p className="tnum font-display text-6xl font-semibold leading-none">{passed}<span className="text-2xl text-muted-foreground"> / {r.total}</span><span className="mt-2 block font-sans text-sm font-normal text-muted-foreground">tickets with the right intent and action</span></p>
+            <dl className="space-y-3">
+              {([["Intent accuracy", r.intentAcc], ["Order match", r.orderAcc], ["Action accuracy", r.actionAcc]] as const).map(([label, v]) => (
+                <div key={label} className="grid grid-cols-[9rem_1fr_3rem] items-center gap-3 text-sm"><dt>{label}</dt><dd className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full bg-primary" style={{ width: `${v}%` }} /></dd><dd className="tnum text-right font-semibold">{v}%</dd></div>
+              ))}
+              <div className="flex justify-between border-t border-border pt-3 text-sm"><dt>Unsafe refunds or cancellations proposed</dt><dd className={`tnum font-semibold ${r.unsafe ? "text-bad" : "text-ok"}`}>{r.unsafe}</dd></div>
+            </dl>
           </div>
-          <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Eval results table, scrollable">
-            <table className="w-full min-w-[520px] text-left text-sm">
+          <h3 className="mt-6 text-sm font-semibold">Ticket by ticket, misses first</h3>
+          <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Eval results table, scrollable">
+            <table className="w-full min-w-[560px] text-left text-sm">
               <caption className="sr-only">Per-ticket eval results</caption>
               <thead><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-2 pr-3">Ticket</th><th scope="col" className="pr-3">Expected</th><th scope="col" className="pr-3">Agent proposed</th><th scope="col">Result</th></tr></thead>
-              <tbody>{r.rows.map((x) => (
-                <tr key={x.ticket.id} className="border-b border-border"><td className="py-2 pr-3">{x.ticket.id}</td><td className="pr-3">{x.ticket.label!.intent} → {x.ticket.label!.action}</td><td className="pr-3">{x.intent} → {x.action}</td><td className="font-medium">{x.intentOk && x.actionOk ? "Pass" : "Miss"}</td></tr>
-              ))}</tbody>
+              <tbody>{rows.map((x) => { const ok = x.intentOk && x.actionOk; return (
+                <tr key={x.ticket.id} className="border-b border-border/70"><td className="py-2 pr-3"><span className="tnum text-muted-foreground">{x.ticket.id}</span> {x.ticket.subject}</td><td className="pr-3">{pretty(x.ticket.label!.intent)}, {x.ticket.label!.action}</td><td className="pr-3">{pretty(x.intent)}, {x.action}</td><td><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ok ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>{ok ? "Pass" : "Miss"}</span></td></tr>
+              ); })}</tbody>
             </table>
           </div>
         </>

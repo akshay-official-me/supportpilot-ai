@@ -33,7 +33,7 @@ export function analyze(s: State, days = 14): Analytics {
   const im = new Map<Intent, number>();
   list.forEach((t) => t.run && im.set(t.run.intent, (im.get(t.run.intent) ?? 0) + 1));
   const reasons = new Map<string, number>();
-  list.filter((t) => t.status === "escalated").forEach((t) => { const r = t.run?.steps.find((x) => x.tool === "check_policy")?.output.split("[").pop()?.replace("]", "") ?? "other"; reasons.set(r, (reasons.get(r) ?? 0) + 1); });
+  list.filter((t) => t.status === "escalated").forEach((t) => { const r = t.run?.steps.find((x) => x.tool === "check_policy")?.rule ?? "other"; reasons.set(r, (reasons.get(r) ?? 0) + 1); });
   const resp = decided.map((t) => (Date.parse(t.decision!.at) - Date.parse(t.createdAt)) / 60000).sort((a, b) => a - b);
   const agentMap = new Map<string, { handled: number; edited: number }>();
   decided.forEach((t) => { const n = s.members.find((m) => m.id === t.decision!.by)?.name ?? "Unknown"; const a = agentMap.get(n) ?? { handled: 0, edited: 0 }; a.handled++; if (t.decision!.edited) a.edited++; agentMap.set(n, a); });

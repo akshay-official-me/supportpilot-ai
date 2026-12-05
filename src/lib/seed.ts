@@ -72,7 +72,8 @@ export async function seedState(): Promise<State> {
   for (let i = 0; i < TICKETS.length; i++) {
     const t = TICKETS[i];
     const open = i < 12;
-    const age = open ? (i * 2.3 + 0.5) * H : (30 + i * 9) * H;
+    // Open tickets are fresh: a well-run queue with one ticket close to its first-response target (T-06).
+    const age = open ? [0.1, 0.35, 0.6, 0.9, 1.3, 3.4, 1.6, 1.9, 2.2, 2.5, 0.3, 2.8][i] * H : (30 + i * 9) * H;
     tickets[t.id] = { id: t.id, from: t.from, name: nameOf(t.from), subject: t.subject, body: t.body, channel: CHANNELS[i % 6], createdAt: iso(age),
       priority: /lawyer|chargeback|manager/i.test(t.body) ? "high" : "normal", status: "open", assignee: open ? assignees[i % 6] : "m-marcus", tags: [], notes: [] };
     order.push(t.id);
@@ -93,16 +94,22 @@ export async function seedState(): Promise<State> {
     }
     order.push(id);
   }
+  // Open tickets arrive already worked by the agent, so the first screen shows drafts waiting for a person.
+  for (let i = 0; i < 12; i++) {
+    const t = tickets[TICKETS[i].id];
+    tickets[t.id] = { ...t, run: await runAgent({ id: t.id, from: t.from, subject: t.subject, body: t.body }, heuristicDeps, "demo") };
+  }
   // 3) Run the offline agent on the handled tickets and record human decisions.
   let s: State = { ...s0, tickets, order };
   const handled = order.filter((id) => !(id.startsWith("T-") && Number(id.slice(2)) <= 12));
+  s = { ...s, tickets: { ...tickets } };
   for (let n = 0; n < handled.length; n++) {
     const id = handled[n];
     const t = tickets[id];
     const run = await runAgent({ id, from: t.from, subject: t.subject, body: t.body }, heuristicDeps, "demo");
-    const decidedAt = new Date(Date.parse(t.createdAt) + (20 + (n * 17) % 150) * 60_000).toISOString();
+    const decidedAt = new Date(Date.parse(t.createdAt) + (8 + (n * 17) % 65) * 60_000).toISOString();
     const escalated = run.proposal.kind === "escalate";
-    const rejected = n % 9 === 4 && !escalated;
+    const rejected = n === 4 && !escalated;
     const edited = n % 5 === 2 && !escalated && !rejected;
     const by = t.assignee ?? "m-marcus";
     const decision: Decision = { status: rejected ? "rejected" : "approved", at: decidedAt, by, kind: run.proposal.kind, amount: run.proposal.amount,
@@ -118,7 +125,7 @@ export async function seedState(): Promise<State> {
   s.notices = [
     { id: 3, at: iso(0.4 * H), title: "SLA at risk: T-06", body: "“Return candle” has been waiting 3 hours; the 4-hour first-response target is close.", href: "/app/inbox/?t=T-06", read: false },
     { id: 2, at: iso(1.2 * H), title: "Escalation waiting: T-11", body: "A customer mentions a chargeback and a lawyer. A human must reply.", href: "/app/inbox/?t=T-11", read: false },
-    { id: 1, at: iso(26 * H), title: "Weekly digest ready", body: "Last week: 31 tickets, 74% handled with a one-click approval.", href: "/app/analytics/", read: true },
+    { id: 1, at: iso(26 * H), title: "Weekly digest ready", body: "Approval rate, edit rate and CSAT for the last 14 days.", href: "/app/analytics/", read: true },
   ];
   return s;
 }

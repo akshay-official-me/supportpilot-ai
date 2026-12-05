@@ -22,25 +22,30 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
   );
 }
 
-export type Pt = { x: string; a: number; b?: number };
-/** Two-series line chart (created = ink, resolved = accent), direct labels at the line ends instead of a legend. */
-export function LineChart({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel: string; bLabel?: string; label: string }) {
-  const W = 640, H = 220, P = { l: 28, r: 8, t: 12, b: 26 };
-  const max = Math.max(4, ...data.map((d) => Math.max(d.a, d.b ?? 0)));
-  const nice = Math.ceil(max / 4) * 4;
-  const x = (i: number) => P.l + (i * (W - P.l - P.r)) / Math.max(1, data.length - 1);
-  const y = (v: number) => H - P.b - (v / nice) * (H - P.t - P.b);
-  const path = (k: "a" | "b") => data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y((d[k] ?? 0)).toFixed(1)}`).join("");
-  const last = data[data.length - 1];
+export type Pt = { x: string; a: number; b: number };
+const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+/** Paired day columns drawn in HTML, so labels stay at a readable size on any width and never collide. */
+export function DayBars({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel: string; bLabel: string; label: string }) {
+  const max = Math.max(4, ...data.map((d) => Math.max(d.a, d.b)));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
-      {[0, 1, 2, 3, 4].map((i) => { const v = (nice / 4) * i; return <g key={i}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" /><text x={P.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10" fill="var(--muted-foreground)">{v}</text></g>; })}
-      {data.map((d, i) => (i % 2 === 0 || data.length < 8) && <text key={d.x} x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">{d.x.slice(5)}</text>)}
-      {bLabel && <path d={path("b")} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />}
-      <path d={path("a")} fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
-      {last && <><circle cx={x(data.length - 1)} cy={y(last.a)} r="3.5" fill="var(--primary)" /><text x={x(data.length - 1) - 6} y={y(last.a) - 8} textAnchor="end" fontSize="11" fontWeight="600" fill="var(--primary)">{aLabel} {last.a}</text></>}
-      {last && bLabel && <><circle cx={x(data.length - 1)} cy={y(last.b ?? 0)} r="3.5" fill="var(--accent)" /><text x={x(data.length - 1) - 6} y={y(last.b ?? 0) + 16} textAnchor="end" fontSize="11" fontWeight="600" fill="var(--accent)">{bLabel} {last.b ?? 0}</text></>}
-    </svg>
+    <div role="img" aria-label={label}>
+      <p className="mb-3 flex gap-4 text-[13px] text-muted-foreground" aria-hidden>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-primary" />{aLabel}</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-accent" />{bLabel}</span>
+        <span className="tnum ml-auto">peak {max}</span>
+      </p>
+      <div className="flex h-40 items-end gap-1 border-b border-border sm:gap-2" aria-hidden>
+        {data.map((d) => (
+          <div key={d.x} className="flex h-full min-w-0 flex-1 items-end justify-center gap-px" title={`${shortDay(d.x)}: ${d.a} ${aLabel.toLowerCase()}, ${d.b} ${bLabel.toLowerCase()}`}>
+            <span className="w-1/2 max-w-3 rounded-t-sm bg-primary" style={{ height: `${(d.a / max) * 100}%` }} />
+            <span className="w-1/2 max-w-3 rounded-t-sm bg-accent" style={{ height: `${(d.b / max) * 100}%` }} />
+          </div>
+        ))}
+      </div>
+      <div className="tnum mt-1.5 flex justify-between text-xs text-muted-foreground" aria-hidden>
+        <span>{shortDay(data[0].x)}</span><span>{shortDay(data[Math.floor((data.length - 1) / 2)].x)}</span><span>{shortDay(data[data.length - 1].x)}</span>
+      </div>
+    </div>
   );
 }
 
@@ -64,8 +69,8 @@ export function HBars({ rows, label, emphasise = 0, unit = "" }: { rows: { label
 /** Stat tile: number first, plain-language label, optional delta line. */
 export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "ok" | "bad" }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+    <div className="bg-card p-4">
+      <p className="text-[13px] text-muted-foreground">{label}</p>
       <p className="tnum mt-1 font-display text-3xl font-semibold">{value}</p>
       {sub && <p className={`mt-0.5 text-xs ${tone === "ok" ? "text-ok" : tone === "bad" ? "text-bad" : "text-muted-foreground"}`}>{sub}</p>}
     </div>

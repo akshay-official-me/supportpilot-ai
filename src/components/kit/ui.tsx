@@ -22,7 +22,7 @@ export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
   return <div {...p} className={cn("rounded-xl border border-border bg-card p-5", className)} />;
 }
 type Tone = "neutral" | "ok" | "warn" | "bad" | "info" | "accent";
-const TONES: Record<Tone, string> = { neutral: "bg-muted text-muted-foreground", ok: "bg-ok-bg text-ok", warn: "bg-warn-bg text-warn", bad: "bg-bad-bg text-bad", info: "bg-info-bg text-info", accent: "bg-accent/15 text-accent" };
+const TONES: Record<Tone, string> = { neutral: "bg-muted text-muted-foreground", ok: "bg-ok-bg text-ok", warn: "bg-warn-bg text-warn", bad: "bg-bad-bg text-bad", info: "bg-info-bg text-info", accent: "bg-accent text-background" };
 export function Badge({ tone = "neutral", className, ...p }: HTMLAttributes<HTMLSpanElement> & { tone?: Tone }) {
   return <span {...p} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", TONES[tone], className)} />;
 }

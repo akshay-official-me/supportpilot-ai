@@ -14,6 +14,7 @@
   --accent: #a34a23;
   --ring: #a34a23;
   --sidebar: #efe8d8;
+  --rail: #17362a; --rail-fg: #d5e4da; --rail-on: #2b5442;
   --ok: #1d6b45; --ok-bg: #dcebdd;
   --warn: #8a5a00; --warn-bg: #f4e6c0;
   --bad: #a52f24; --bad-bg: #f5d9d2;
@@ -31,6 +32,7 @@
   --accent: #e6935f;
   --ring: #e6935f;
   --sidebar: #161d1c;
+  --rail: #0b100f; --rail-fg: #b4c4bb; --rail-on: #1f3329;
   --ok: #7fd1a3; --ok-bg: #1a3328;
   --warn: #e9c46a; --warn-bg: #3a2f14;
   --bad: #f19a8c; --bad-bg: #3c1e19;
@@ -49,17 +51,21 @@
   --color-accent: var(--accent);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
+  --color-rail: var(--rail); --color-rail-fg: var(--rail-fg); --color-rail-on: var(--rail-on);
   --color-ok: var(--ok); --color-ok-bg: var(--ok-bg);
   --color-warn: var(--warn); --color-warn-bg: var(--warn-bg);
   --color-bad: var(--bad); --color-bad-bg: var(--bad-bg);
   --color-info: var(--info); --color-info-bg: var(--info-bg);
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-gabarito), Georgia, serif;
+  --font-mono: var(--font-fira-mono), ui-monospace, monospace;
 }
 
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
-h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; font-optical-sizing: auto; }
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+.rail :focus-visible { outline-color: #f0b48f; }
+aside.rail .theme-toggle { background: transparent; border-color: transparent; }
+aside.rail .theme-toggle:hover { background: var(--rail-on); }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 button, a, input, textarea, select { transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease, transform 180ms ease; }
 button:not(:disabled):active { transform: translateY(1px); }
@@ -79,5 +85,6 @@ button:not(:disabled):active { transform: translateY(1px); }
 @media print {
   header, aside, nav, .no-print, dialog, button { display: none !important; }
   body { background: #fff; color: #000; }
+  main, .app-frame, .app-frame * { height: auto !important; overflow: visible !important; }
   main { padding: 0 !important; margin: 0 !important; }
 }

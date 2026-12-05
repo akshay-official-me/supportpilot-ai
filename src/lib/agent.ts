@@ -3,7 +3,7 @@ import { ORDER_ID_RE, checkPolicy, lookupOrder, money, searchFaq, templateReply,
 
 export type Source = "heuristic" | "rules" | "llm";
 export type ToolName = "classify_intent" | "lookup_order" | "search_faq" | "check_policy" | "draft_reply" | "escalate";
-export type Step = { n: number; tool: ToolName; input: string; output: string; source: Source; ok: boolean };
+export type Step = { n: number; tool: ToolName; title: string; rule?: string; input: string; output: string; source: Source; ok: boolean };
 export type Proposal = { kind: ActionKind; amount?: number; reply: string; reason: string };
 export type Run = { ticketId: string; mode: "demo" | "live"; intent: Intent; confidence: number; orderId: string | null; steps: Step[]; proposal: Proposal; error?: string };
 
@@ -44,32 +44,33 @@ const firstName = (email: string) => {
 
 export async function runAgent(t: Ticket, deps: Deps, mode: "demo" | "live"): Promise<Run> {
   const steps: Step[] = [];
-  const add = (tool: ToolName, input: string, output: string, source: Source, ok = true) => steps.push({ n: steps.length + 1, tool, input, output, source, ok });
+  const add = (tool: ToolName, title: string, input: string, output: string, source: Source, ok = true, rule?: string) => steps.push({ n: steps.length + 1, tool, title, input, output, source, ok, rule });
   const cls = await deps.classify(t);
   let { intent } = cls;
-  add("classify_intent", `ticket ${t.id}: "${t.subject}"`, `${INTENT_LABEL[intent]} · confidence ${Math.round(cls.confidence * 100)}%${cls.orderId ? ` · order ${cls.orderId}` : ""}`, cls.source);
+  add("classify_intent", "Read the ticket", `ticket ${t.id}: "${t.subject}"`, `${INTENT_LABEL[intent]} · ${Math.round(cls.confidence * 100)}% sure${cls.orderId ? ` · mentions ${cls.orderId}` : ""}`, cls.source);
   const lowConf = cls.confidence < 0.5;
-  if (lowConf) { add("escalate", "confidence below 50%", "routed to a human instead of guessing", "rules"); intent = "escalate"; }
+  if (lowConf) { add("escalate", "Handed to a person", "confidence below 50%", "Less than 50% sure, so it did not guess", "rules"); intent = "escalate"; }
 
   let order: Order | null = null;
   if (intent !== "policy_question" && !(intent === "escalate" && !cls.orderId)) {
     const r = lookupOrder(cls.orderId, t.from);
     order = r.order;
-    add("lookup_order", cls.orderId ? `id=${cls.orderId}` : `email=${t.from}`, order ? `${order.id} · ${order.item} · ${money(order.total)} · ${order.status} (${r.how})` : `not found (${r.how})`, "rules", !!order);
+    add("lookup_order", order ? `Found order ${order.id}` : "Could not find the order", cls.orderId ? `id=${cls.orderId}` : `email=${t.from}`, order ? `${order.item} · ${money(order.total)} · ${order.status} (${r.how})` : `Not found: ${r.how}`, "rules", !!order);
   }
   let faq = null;
   if (intent === "policy_question") {
     faq = searchFaq(`${t.subject} ${t.body}`);
-    add("search_faq", "ticket text", faq ? `matched “${faq.q}”` : "no FAQ match", "rules", !!faq);
+    add("search_faq", faq ? "Found a help-centre answer" : "No help-centre answer", "ticket text", faq ? `“${faq.q}”` : "Nothing in the help centre matched", "rules", !!faq);
   }
   let policy: PolicyResult = checkPolicy(intent, order);
   if (intent === "policy_question" && !faq) policy = { kind: "escalate", rule: "FAQ", reason: "No FAQ answer found." };
-  add("check_policy", `${intent}${order ? ` · ${order.id}` : ""}`, `${policy.kind.toUpperCase()}${policy.amount !== undefined ? ` ${money(policy.amount)}` : ""} — ${policy.reason} [${policy.rule}]`, "rules");
-  if (policy.kind === "escalate") add("escalate", policy.rule, "hand-off note created for a human agent", "rules");
+  const verdict = { refund: "Refund allowed", cancel: "Cancellation allowed", reply: "Reply only", escalate: "Needs a person" }[policy.kind];
+  add("check_policy", "Checked the policy", `${intent}${order ? ` · ${order.id}` : ""}`, `${verdict}${policy.amount !== undefined ? ` (${money(policy.amount)})` : ""}. ${policy.reason}`, "rules", true, policy.rule);
+  if (policy.kind === "escalate") add("escalate", "Handed to a person", policy.rule, "Left a note for a senior agent", "rules");
 
   const ctx: DraftCtx = { intent, order, policy, faq, name: order ? order.customer.split(" ")[0] : firstName(t.from) };
   const d = await deps.draft(ctx, t);
-  add("draft_reply", `${policy.kind} · ${order?.id ?? "no order"}`, `${d.text.length} characters, held for approval`, d.source);
+  add("draft_reply", "Wrote a draft reply", `${policy.kind} · ${order?.id ?? "no order"}`, "Waiting for a person to approve it", d.source);
   return { ticketId: t.id, mode, intent, confidence: cls.confidence, orderId: order?.id ?? cls.orderId, steps, proposal: { kind: policy.kind, amount: policy.kind === "refund" || policy.kind === "cancel" ? policy.amount : undefined, reply: d.text, reason: policy.reason } };
 }
 

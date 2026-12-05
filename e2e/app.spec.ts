@@ -13,8 +13,7 @@ test("unauthenticated app redirects to sign-in", async ({ page }) => {
 });
 test("sign in, run the agent, approve, see it in audit, and it persists", async ({ page }) => {
   await signIn(page);
-  await expect(page.getByText("Getting started")).toBeVisible();
-  await page.getByRole("button", { name: "Start exploring" }).click().catch(() => {});
+  await expect(page.getByRole("button", { name: /^Tour \d\/5/ })).toBeVisible();
   await page.goto("/app/inbox/?t=T-02");
   await expect(page.getByText(/Proposed action/i).first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /^Approve/ }).first().click();
@@ -32,6 +31,19 @@ test("viewer role cannot approve", async ({ page }) => {
   await expect(page.getByText(/read-only/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: /^Approve/ })).toHaveCount(0);
 });
+test("the first screen is the inbox with plain agent step names, and filters sit behind one control", async ({ page }) => {
+  await signIn(page);
+  await expect(page.getByRole("region", { name: "Ticket list" })).toBeVisible();
+  await expect(page.getByText("Read the ticket").first()).toBeVisible();
+  await expect(page.getByText("Found order AF-48201").first()).toBeVisible();
+  await expect(page.getByText(/classify_intent|lookup_order|check_policy|draft_reply/)).toHaveCount(0);
+  await expect(page.getByLabel("Sort tickets")).toHaveCount(0);
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: /^Resolved/ }).click();
+  await expect(page.getByRole("region", { name: "Ticket list" }).getByText("Resolved").first()).toBeVisible();
+  await page.goto("/app/evals/");
+  await expect(page.getByText("tickets with the right intent and action")).toBeVisible();
+});
 test("every page loads without console errors", async ({ page }) => {
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(e.message));
@@ -45,6 +57,7 @@ test("every page loads without console errors", async ({ page }) => {
 });
 test("command palette opens with Ctrl+K and navigates", async ({ page }) => {
   await signIn(page);
+  await expect(page.getByRole("region", { name: "Ticket list" })).toBeVisible();
   await page.keyboard.press("Control+k");
   await page.getByLabel("Search pages, tickets and actions").fill("analytics");
   await page.keyboard.press("Enter");

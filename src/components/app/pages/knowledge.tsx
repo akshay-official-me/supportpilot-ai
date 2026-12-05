@@ -47,7 +47,7 @@ export function KnowledgePage() {
             {edit && <div className="flex gap-1"><Button size="sm" variant="outline" onClick={() => { setErr(null); setDraft(f); }}>Edit<span className="sr-only"> {f.q}</span></Button><Button size="sm" variant="ghost" onClick={() => remove(f)}>Delete<span className="sr-only"> {f.q}</span></Button></div>}</div></Card></li>
         ))}</ul>}
       <h2 className="mt-8 font-display text-xl font-semibold">Policy <Badge>Code, read-only</Badge></h2>
-      <ul className="mt-2 grid gap-2 md:grid-cols-2">{POLICY.sections.map((p) => <li key={p.id}><Card><p className="text-sm font-medium">§{p.id} {p.title}</p><p className="mt-1 text-sm text-muted-foreground">{p.text}</p></Card></li>)}</ul>
+      <ul className="mt-2 grid gap-2 md:grid-cols-2">{POLICY.sections.map((p) => <li key={p.id}><Card><p className="text-sm font-medium">{p.title}</p><p className="mt-1 text-sm text-muted-foreground">{p.text}</p></Card></li>)}</ul>
       <h2 className="mt-8 font-display text-xl font-semibold">Reply macros</h2>
       <ul className="mt-2 grid gap-2 md:grid-cols-2">{s.macros.map((m) => <li key={m.id}><Card><p className="text-sm font-medium">{m.title} <span className="text-xs font-normal text-muted-foreground">· used {m.uses}×</span></p><p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{m.body}</p></Card></li>)}</ul>
       <Dialog open={!!draft} onClose={() => setDraft(null)} title={draft && s.faq.some((f) => f.id === draft.id) ? "Edit FAQ" : "Add FAQ"}>

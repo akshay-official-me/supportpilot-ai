@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { PageHeader, Button, Card } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
-import { Fig, HBars, LineChart, Stat } from "@/components/kit/charts";
+import { DayBars, Fig, HBars, Stat } from "@/components/kit/charts";
 import { useToast } from "@/components/kit/toast";
 import { analyze } from "@/lib/analytics";
 import { toCsv } from "@/lib/inbox";
@@ -23,7 +23,7 @@ export function AnalyticsPage() {
     <>
       <PageHeader title="Analytics" sub="Computed from the tickets in this workspace (sample data plus anything you do). No invented benchmarks."
         actions={<><label className="sr-only" htmlFor="rng">Date range</label><select id="rng" value={days} onChange={(e) => setDays(Number(e.target.value))} className="min-h-11 rounded-lg border border-border bg-background px-3 text-sm"><option value={7}>Last 7 days</option><option value={14}>Last 14 days</option></select><Button variant="outline" onClick={exportCsv}><Icon name="download" size={16} />Export CSV</Button><Button variant="outline" onClick={() => window.print()}>Print / PDF</Button></>} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4">
         <Stat label="Approved as drafted" value={`${a.automationRate}%`} sub={`${a.edited} edited, ${a.rejected} rejected`} />
         <Stat label="Median time to decision" value={a.medianResponseMin === null ? "–" : a.medianResponseMin >= 60 ? `${(a.medianResponseMin / 60).toFixed(1)} h` : `${a.medianResponseMin} min`} sub="from ticket creation" />
         <Stat label="Refunds approved" value={`$${a.refundTotal}`} sub={`${a.refundCount} refunds, all human-approved`} />
@@ -31,7 +31,7 @@ export function AnalyticsPage() {
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Fig title="Tickets created and resolved" note={`${a.perDay.reduce((x, d) => x + d.created, 0)} created, ${a.perDay.reduce((x, d) => x + d.resolved, 0)} resolved.`} table={{ head: ["Day", "Created", "Resolved"], rows: a.perDay.map((d) => [d.day, d.created, d.resolved]) }}>
-          <LineChart label={`Tickets created and resolved per day, last ${days} days`} aLabel="Created" bLabel="Resolved" data={a.perDay.map((d) => ({ x: d.day, a: d.created, b: d.resolved }))} />
+          <DayBars label={`Tickets created and resolved per day, last ${days} days`} aLabel="Created" bLabel="Resolved" data={a.perDay.map((d) => ({ x: d.day, a: d.created, b: d.resolved }))} />
         </Fig>
         <Fig title="What customers ask about" note="Tickets by the agent's classification." table={{ head: ["Intent", "Tickets"], rows: a.byIntent.map((i) => [i.label, i.n]) }}>
           <HBars label="Tickets by intent" rows={a.byIntent.map((i) => ({ label: i.label, n: i.n }))} />
