@@ -6,3 +6,4 @@ Decisions: policy stays code; demo = labelled heuristic; sample clock starts 202
 Design pass (6 Dec 2026 IST, QA design audit): opens on a full-height 3-pane inbox with icon rail (bottom bar on phones), no overview/welcome modal, filters behind one button, plain agent step names, open tickets pre-worked and fresh (state key v3), evals shown on arrival, HTML day columns, new landing, Gabarito/Onest. Gates: 33 unit, 12 e2e. Not yet re-scored by QA.
 Known: BYOK tested only with mocks; Firefox/WebKit/Lighthouse not run; roles UI-only; integrations/billing simulated.
 Next: QA PASS on the v2 deploy; run the README CSP check after each deploy.
+Verified (5 Dec 2026 UTC): redesign live and matches the local build's markup; tests green locally; /data/brand/demo-screens retaken from live. Design QA re-score pending.
