@@ -174,7 +174,7 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
         </section>
         {order && traced && (
           <section className={box} aria-labelledby="or-h"><h3 id="or-h" className={h3}>Order {order.id}</h3>
-            <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]"><dt className="text-muted-foreground">Item</dt><dd className="text-right">{order.item}</dd><dt className="text-muted-foreground">Total</dt><dd className="text-right">{money(order.total)}</dd><dt className="text-muted-foreground">Status</dt><dd className="text-right capitalize">{order.status}</dd>{order.deliveredOn && <><dt className="text-muted-foreground">Delivered</dt><dd className="text-right">{order.deliveredOn}</dd></>}</dl>
+            <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]"><dt className="text-muted-foreground">Item</dt><dd className="text-right">{order.item}</dd><dt className="text-muted-foreground">Total</dt><dd className="text-right">{money(order.total)}</dd><dt className="text-muted-foreground">Status</dt><dd className="text-right capitalize">{order.status}</dd>{order.deliveredOn && <><dt className="text-muted-foreground">Delivered</dt><dd className="text-right">{new Date(`${order.deliveredOn}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</dd></>}</dl>
           </section>
         )}
         <section className={cn(box, "no-print")}>
@@ -217,7 +217,7 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
                   {phase === "done" && canApprove && <select aria-label="Insert a macro" className={cn(select, "max-w-[10rem] text-xs")} value="" onChange={(e) => { const m = s.macros.find((x) => x.id === e.target.value); if (m) { setDraft(m.body.replace("{{name}}", t.name.split(" ")[0])); update((x) => ({ ...x, macros: x.macros.map((y) => (y.id === m.id ? { ...y, uses: y.uses + 1 } : y)) })); toast(`Macro “${m.title}” inserted`); } }}>
                     <option value="">Insert macro…</option>{s.macros.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select>}</div>
                 {phase === "streaming" ? <div className="caret mt-1 min-h-40 whitespace-pre-wrap rounded-lg border border-border bg-background p-3 text-sm" aria-label="Draft reply, streaming">{draft}</div> :
-                  <textarea id="reply" ref={draftRef} rows={6} readOnly={!canApprove} value={draft} onChange={(e) => { setDraft(e.target.value); setEdit(true); }} maxLength={MAX_REPLY + 200} className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm leading-relaxed" />}
+                  <textarea id="reply" ref={draftRef} rows={8} readOnly={!canApprove} value={draft} onChange={(e) => { setDraft(e.target.value); setEdit(true); }} maxLength={MAX_REPLY + 200} className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm leading-relaxed" />}
                 {sources.length > 0 && (
                   <div className="mt-2"><p className="text-xs font-medium">Sources used</p>
                     <ul className="mt-1 flex flex-wrap gap-1.5">{sources.map((x, i) => <li key={x.id}><button onClick={() => setOpenSrc(openSrc === x.id ? null : x.id)} aria-expanded={openSrc === x.id} className="min-h-9 rounded-lg border border-border bg-muted px-2.5 text-xs hover:border-primary"><span className="font-mono text-accent">[{i + 1}]</span> {x.title}</button></li>)}</ul>
