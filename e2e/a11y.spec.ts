@@ -13,7 +13,10 @@ for (const scheme of ["light", "dark"] as const) for (const width of [1280, 360]
     for (const p of ["/", "/signin/", "/app/", "/app/inbox/?t=T-02", "/app/knowledge/", "/app/analytics/", "/app/audit/", "/app/team/", "/app/integrations/", "/app/billing/", "/app/settings/"]) {
       await page.goto(p);
       await expect(page.getByRole("heading").first()).toBeVisible();
-      if (p.includes("?t=")) await expect(page.getByText(/Proposed action/i).first()).toBeVisible({ timeout: 20_000 });
+      if (p.includes("?t=")) {
+        await expect(page.getByText(/Proposed action/i).first()).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText("Sources used").first()).toBeVisible({ timeout: 20_000 });
+      }
       await page.addScriptTag({ content: axe });
       const r = await page.evaluate(() => (window as unknown as { axe: { run: (d: Document, o: unknown) => Promise<R> } }).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "best-practice"] }));
       expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`), p).toEqual([]);

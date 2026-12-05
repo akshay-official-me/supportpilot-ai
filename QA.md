@@ -1,3 +1,22 @@
+# QA — supportpilot-ai auto-deploy (2026-12-05) — **FAIL**
+Reviewer: QA & Security Engineer · commit `50ba6fd` · live https://supportpilot-ai-4nr.pages.dev
+
+| Check | Result |
+|---|---|
+| Action run | [push to main](https://github.com/akshay-official-me/supportpilot-ai/actions/runs/47541635163): build + deploy succeeded, first attempt; 33 unit, 11 e2e |
+| Live | 200; CSP (matches public/_headers), nosniff, X-Frame-Options, Referrer-Policy; home page identical to this run's deployment; all home-page scripts 200 |
+| Live smoke | demo sign-in → ticket T-02 → approve reply → Resolved, marked simulated |
+| Security | PR runs get no secrets (deploy gated to push on main); token permission read-only; no secret patterns or .env files in history; npm audit 0 |
+
+## Defects
+- **Medium (accessibility, older than today's change, live):** citation chips on /app/inbox/?t=T-02, light theme: #a94d25 on #ece5d6, 12px = 4.43–4.44:1 (needs 4.5). Fix: `src/app/globals.css:14` set light `--accent: #a34a23` (or give the chips at `src/components/app/ticket-detail.tsx:208` a lighter background).
+- **Medium (test gap):** `e2e/a11y.spec.ts` runs axe before the citations render, so it passes. Fix: on the `?t=` page also wait for `getByText("Sources used")` before running axe.
+- The added `reducedMotion: "reduce"` is not hiding this: the violation appears with motion on and off once the page settles. The earlier CI contrast failure (44ff508, a different element) did not reproduce on a settled page, consistent with a mid-animation reading.
+
+Shared workflow findings: /data/portfolio/_qa/autodeploy-QA-2026-12-05.md
+
+---
+
 # QA — supportpilot-ai v2 (product upgrade) — **PASS**
 Reviewer: QA Engineer 2 · 2026-12-01 · commit `0cd8497` · live https://supportpilot-ai-4nr.pages.dev · spec: PRODUCT-UPGRADE.md min bar + DESIGN-BAR.md
 
