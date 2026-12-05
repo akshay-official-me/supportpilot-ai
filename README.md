@@ -4,6 +4,8 @@
 
 Live: https://supportpilot-ai-4nr.pages.dev
 
+**Source:** https://github.com/akshay-official-me/supportpilot-ai
+
 ## What it does
 A multi-page support workspace (landing, one-click demo sign-in, onboarding checklist), not a single screen:
 - **Inbox**: 40 sample tickets with saved views, search, filters, sort, SLA timers, bulk assign/close/CSV export, keyboard (j/k, a/r/e, /) and a new-ticket form.
@@ -52,3 +54,7 @@ Expect HTTP 200 and all three headers; retry once on a 5xx.
 
 ## License
 MIT. Built by Akshay Kumar, available for freelance AI and full-stack work.
+
+## Auto-deploy
+
+Every push to `main` runs lint, tests, build and browser tests in [GitHub Actions](https://github.com/akshay-official-me/supportpilot-ai/actions). If all pass, the build is deployed to https://supportpilot-ai-4nr.pages.dev (Cloudflare Pages).
