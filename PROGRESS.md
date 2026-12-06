@@ -8,3 +8,4 @@ Known: BYOK tested only with mocks; Firefox/WebKit/Lighthouse not run; roles UI-
 Design QA fixes (6 Dec): reply box auto-grows, dark scrollbars; 7/14 days filters every figure (cohort = tickets opened in range); pinned Approve bar; landing rebuilt around a playable approval; inbox sorts by due time; trace follows the decision. Gates: 35 unit, 14 e2e. Re-score pending.
 Next: QA PASS on the v2 deploy; run the README CSP check after each deploy.
 Verified (5 Dec 2026 UTC): redesign live and matches the local build's markup; tests green locally; /data/brand/demo-screens retaken from live. Design QA re-score pending.
+Verified live (6 Dec IST): Design QA fixes deployed and checked in Chromium at 1280/360; demo screens retaken. QA re-score pending.
