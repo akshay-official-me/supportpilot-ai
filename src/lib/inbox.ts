@@ -7,11 +7,17 @@ export const VIEWS: { id: View; label: string }[] = [
   { id: "sla", label: "SLA at risk" }, { id: "escalated", label: "Escalated" }, { id: "resolved", label: "Resolved" }, { id: "all", label: "All" },
 ];
 export type Sort = "newest" | "oldest" | "sla" | "priority";
-export const SORTS: { id: Sort; label: string }[] = [{ id: "newest", label: "Newest first" }, { id: "oldest", label: "Oldest first" }, { id: "sla", label: "SLA due soonest" }, { id: "priority", label: "Priority" }];
+export const SORTS: { id: Sort; label: string }[] = [{ id: "sla", label: "Reply due soonest" }, { id: "newest", label: "Newest first" }, { id: "oldest", label: "Oldest first" }, { id: "priority", label: "Priority" }];
 
 /** First-response target: 1 hour for high priority, 4 hours otherwise. */
 export const slaTargetMs = (t: TicketRec) => (t.priority === "high" ? 1 : 4) * 3_600_000;
 export const slaDueMs = (t: TicketRec) => Date.parse(t.createdAt) + slaTargetMs(t);
+const waiting = (t: TicketRec) => t.status === "open" && !t.decision;
+/** The drafting step's result follows the human decision, so the trace never says "waiting" after one. */
+export function stepOutput(step: { tool: string; output: string }, t: TicketRec, who = "a reviewer") {
+  if (step.tool !== "draft_reply" || !t.decision) return step.output;
+  return t.decision.status === "approved" ? `Approved by ${who}${t.decision.edited ? " after an edit" : ""} (simulated: nothing sent)` : `Rejected by ${who}. A person needs to write the reply`;
+}
 export type Sla = { state: "ok" | "risk" | "breached" | "done"; label: string };
 export function slaOf(t: TicketRec, now: number): Sla {
   if (t.status !== "open" || t.decision) return { state: "done", label: "Answered" };
@@ -23,7 +29,7 @@ export function slaOf(t: TicketRec, now: number): Sla {
 }
 
 export type Filters = { view: View; q: string; sort: Sort; assignee: string; intent: string };
-export const defaultFilters = (): Filters => ({ view: "open", q: "", sort: "newest", assignee: "all", intent: "all" });
+export const defaultFilters = (): Filters => ({ view: "open", q: "", sort: "sla", assignee: "all", intent: "all" });
 
 export function filterTickets(s: State, f: Filters): TicketRec[] {
   const now = nowMs(s);
@@ -44,7 +50,8 @@ export function filterTickets(s: State, f: Filters): TicketRec[] {
   const by: Record<Sort, (a: TicketRec, b: TicketRec) => number> = {
     newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
     oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
-    sla: (a, b) => slaDueMs(a) - slaDueMs(b),
+    // Tickets still waiting for a reply come first, by due time; answered ones follow, newest first.
+    sla: (a, b) => { const x = waiting(a), y = waiting(b); return x && y ? slaDueMs(a) - slaDueMs(b) : x !== y ? (x ? -1 : 1) : b.createdAt.localeCompare(a.createdAt); },
     priority: (a, b) => (b.priority === "high" ? 1 : 0) - (a.priority === "high" ? 1 : 0) || b.createdAt.localeCompare(a.createdAt),
   };
   return list.sort(by[f.sort]);

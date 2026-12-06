@@ -5,5 +5,6 @@ Gates: lint 0 errors, 33 unit, build, 11 e2e (chromium) incl. axe 0 on every pag
 Decisions: policy stays code; demo = labelled heuristic; sample clock starts 2026-12-01 then runs live; static export so ticket is ?t=ID.
 Design pass (6 Dec 2026 IST, QA design audit): opens on a full-height 3-pane inbox with icon rail (bottom bar on phones), no overview/welcome modal, filters behind one button, plain agent step names, open tickets pre-worked and fresh (state key v3), evals shown on arrival, HTML day columns, new landing, Gabarito/Onest. Gates: 33 unit, 12 e2e. Not yet re-scored by QA.
 Known: BYOK tested only with mocks; Firefox/WebKit/Lighthouse not run; roles UI-only; integrations/billing simulated.
+Design QA fixes (6 Dec): reply box auto-grows, dark scrollbars; 7/14 days filters every figure (cohort = tickets opened in range); pinned Approve bar; landing rebuilt around a playable approval; inbox sorts by due time; trace follows the decision. Gates: 35 unit, 14 e2e. Re-score pending.
 Next: QA PASS on the v2 deploy; run the README CSP check after each deploy.
 Verified (5 Dec 2026 UTC): redesign live and matches the local build's markup; tests green locally; /data/brand/demo-screens retaken from live. Design QA re-score pending.

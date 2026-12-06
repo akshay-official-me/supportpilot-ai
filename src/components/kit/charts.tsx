@@ -23,7 +23,7 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
 }
 
 export type Pt = { x: string; a: number; b: number };
-const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+export const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 /** Paired day columns drawn in HTML, so labels stay at a readable size on any width and never collide. */
 export function DayBars({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel: string; bLabel: string; label: string }) {
   const max = Math.max(4, ...data.map((d) => Math.max(d.a, d.b)));

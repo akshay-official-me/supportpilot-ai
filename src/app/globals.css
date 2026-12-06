@@ -3,6 +3,8 @@
 
 /* Alder & Finch palette: warm paper + forest ink + clay accent. Dark is designed separately (charcoal-moss), not inverted. */
 :root {
+  color-scheme: light;
+  --nav-h: 65px;
   --background: #f6f1e7;
   --foreground: #1c2822;
   --muted: #ece5d6;
@@ -21,6 +23,7 @@
   --info: #2c5a7a; --info-bg: #dce9f1;
 }
 .dark {
+  color-scheme: dark;
   --background: #121717;
   --foreground: #ebe5d8;
   --muted: #202827;
@@ -79,7 +82,7 @@ button:not(:disabled):active { transform: translateY(1px); }
 @keyframes caret { 50% { opacity: 0; } }
 .caret::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: caret 1s steps(1) infinite; }
 @keyframes slidein { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
-.slidein { animation: slidein 200ms ease-out both; }
+.slidein { animation: slidein 200ms ease-out backwards; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 @media print {

@@ -69,7 +69,7 @@ export function InboxPage() {
   const exportCsv = () => { const rows = ticketRows(s, chosen.length ? chosen : list); download(`supportpilot-tickets-${rows.length}.csv`, toCsv(rows), "text/csv"); update((x) => markStep(addAudit(x, "—", "export", `${rows.length} tickets to CSV`), "export")); toast(`Exported ${rows.length} tickets to CSV`); };
 
   const view = VIEWS.find((v) => v.id === f.view)!;
-  const extra = [f.sort !== "newest" && SORTS.find((o) => o.id === f.sort)!.label, f.assignee !== "all" && (s.members.find((m) => m.id === f.assignee)?.name ?? "Unassigned"), f.intent !== "all" && INTENT_LABEL[f.intent as keyof typeof INTENT_LABEL]].filter(Boolean) as string[];
+  const extra = [f.sort !== "sla" && SORTS.find((o) => o.id === f.sort)!.label, f.assignee !== "all" && (s.members.find((m) => m.id === f.assignee)?.name ?? "Unassigned"), f.intent !== "all" && INTENT_LABEL[f.intent as keyof typeof INTENT_LABEL]].filter(Boolean) as string[];
   const sm = "min-h-11 w-full rounded-lg border border-border bg-background px-2 text-sm";
   const listPane = (
     <section aria-label="Ticket list" className={cn("flex min-w-0 flex-col border-border bg-card lg:min-h-0 lg:border-r", selId && "hidden lg:flex")}>
@@ -145,13 +145,11 @@ function Row({ t, active, checked, onCheck, onOpen }: { t: TicketRec; active: bo
     <li className={cn("flex items-start gap-1 border-l-[3px] py-2 pl-1 pr-3", active ? "border-l-primary bg-primary/10" : "border-l-transparent hover:bg-muted/60")}>
       <label className="flex min-h-11 min-w-9 items-center justify-center"><input type="checkbox" className="h-4 w-4" checked={checked} onChange={onCheck} aria-label={`Select ${t.id} ${t.subject}`} /></label>
       <button onClick={onOpen} aria-current={active ? "true" : undefined} className="min-w-0 flex-1 text-left">
-        <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{t.name}</span><span className="tnum shrink-0">{timeAgo(t.createdAt, now)}</span></span>
+        <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{t.name}</span><span className={cn("tnum shrink-0", sla.state === "breached" ? "font-semibold text-bad" : sla.state === "risk" && "font-semibold text-warn")}>{sla.state === "done" ? timeAgo(t.createdAt, now) : sla.label}</span></span>
         <span className="block truncate text-sm font-semibold">{t.subject}</span>
         <span className="block truncate text-[13px] text-muted-foreground">{t.body}</span>
         <span className="mt-1 flex items-center gap-1.5">
           <Badge tone={tone}>{next}</Badge>
-          {sla.state === "breached" && <Badge tone="bad"><Icon name="clock" size={11} />Overdue</Badge>}
-          {sla.state === "risk" && <Badge tone="warn"><Icon name="clock" size={11} />{sla.label}</Badge>}
           {t.priority === "high" && <Badge tone="bad">High</Badge>}
           {who && <span className="ml-auto flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[10px] font-semibold" title={who.name}><span aria-hidden>{initials(who.name)}</span><span className="sr-only">Assigned to {who.name}</span></span>}
         </span>

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INTENT_LABEL, ORDERS } from "@/lib/data";
 import { heuristicDeps, runAgent, type Deps, type Run } from "@/lib/agent";
 import { liveDeps } from "@/lib/live";
@@ -8,7 +8,7 @@ import { useAISettings } from "@/lib/ai-settings";
 import { fakeStream } from "@/lib/stream";
 import { sourcesFor, confidenceBand } from "@/lib/sources";
 import { addAudit, addNotice, can, markStep, me, patchTicket, MAX_REPLY, validateRefund, validateReply, nowIso, ROLE_LABEL, type Decision, type State, type TicketRec } from "@/lib/db";
-import { slaOf, timeAgo } from "@/lib/inbox";
+import { slaOf, stepOutput, timeAgo } from "@/lib/inbox";
 import { money } from "@/lib/tools";
 import { cn } from "@/lib/cn";
 import { Badge, Button, ErrorBox, inputCls } from "@/components/kit/ui";
@@ -116,14 +116,16 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
   const sources = run ? sourcesFor(t, run) : [];
   const moneyKind = run && (run.proposal.kind === "refund" || run.proposal.kind === "cancel");
 
+  const deciding = !!run && shown >= run.steps.length && !decided && canApprove;
   const busy = phase === "running" || phase === "streaming";
   const traced = !!run && shown >= run.steps.length;
   const box = "border-t border-border px-4 py-4";
   const h3 = "text-sm font-semibold";
   const select = "min-h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground disabled:opacity-60";
   return (
-    <article className="slidein min-w-0 xl:grid xl:min-h-full xl:grid-cols-[minmax(0,1fr)_320px] xl:grid-rows-[auto_1fr]" aria-label={`Ticket ${t.id}`}>
-      <div className="min-w-0 px-4 pt-3 sm:px-6 xl:col-start-1 xl:row-start-1">
+    <article className={cn("slidein flex min-w-0 flex-col lg:min-h-full xl:grid xl:grid-cols-[minmax(0,1fr)_320px]", deciding && "max-lg:pb-28")} aria-label={`Ticket ${t.id}`}>
+      <div className="flex min-w-0 flex-col">
+      <div className="min-w-0 px-4 pt-3 sm:px-6">
         <div className="no-print flex flex-wrap items-center gap-1">
           <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2 lg:hidden"><Icon name="chevron" size={14} className="rotate-180" />Inbox</Button>
           <span className="tnum text-xs text-muted-foreground">{t.id} · via {t.channel}</span>
@@ -145,7 +147,64 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
         </div>
       </div>
 
-      <aside className="min-w-0 border-y border-border bg-sidebar xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-y-0 xl:border-l" aria-label="What the agent did">
+      <div className="min-w-0 flex-1 px-4 pb-4 sm:px-6">
+        {!canApprove && !decided && <p className="mb-3 max-w-2xl rounded-lg bg-warn-bg p-3 text-sm text-warn">Your role ({ROLE_LABEL[user.role]}) is read-only. An Admin or Agent can approve actions.</p>}
+        {run && traced && (
+          <section className={cn("max-w-2xl rounded-2xl rounded-tr-sm border bg-card p-4 xl:ml-8", decided ? "border-border" : "border-2 border-primary/40")} aria-labelledby="dr-h">
+            {decided ? (
+              <>
+                <h3 id="dr-h" className="font-display text-lg font-semibold">Decision recorded</h3>
+                <p className="mt-1 text-sm"><strong>{t.decision!.status === "approved" ? "Approved" : "Rejected"}</strong> by {s.members.find((m) => m.id === t.decision!.by)?.name ?? "a reviewer"}: {VERB[t.decision!.kind]}{t.decision!.amount !== undefined ? ` ${money(t.decision!.amount)}` : ""}{t.decision!.edited ? " (reply edited)" : ""}.</p>
+                <p className="mt-3 whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{t.decision!.reply}</p>
+                <p className="mt-2 text-xs text-muted-foreground">Simulated: no email was sent and no money moved.</p>
+                <Button variant="outline" size="sm" className="mt-3" disabled={!canApprove} onClick={reopen}>Reopen ticket</Button>
+              </>
+            ) : (
+              <>
+                <h3 id="dr-h" className="font-display text-lg font-semibold">Proposed action: needs your approval</h3>
+                <p className="mt-1 text-sm"><strong>{VERB[run.proposal.kind]}</strong>{moneyKind && order ? ` for order ${order.id}` : ""}. <span className="text-muted-foreground">{run.proposal.reason}</span></p>
+                {moneyKind && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2"><label htmlFor="amt" className="text-xs font-medium">Amount (USD, max {order ? money(order.total) : "n/a"})</label>
+                    <input id="amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={phase !== "done" || !canApprove} className={cn(inputCls, "w-28")} /></div>
+                )}
+                <div className="mt-3 flex items-center justify-between gap-2"><label htmlFor="reply" className="text-xs font-medium">Draft reply {phase === "streaming" ? "(writing…)" : `(${draft.length}/${MAX_REPLY})`}</label>
+                  {phase === "done" && canApprove && <select aria-label="Insert a macro" className={cn(select, "max-w-[10rem] text-xs")} value="" onChange={(e) => { const m = s.macros.find((x) => x.id === e.target.value); if (m) { setDraft(m.body.replace("{{name}}", t.name.split(" ")[0])); update((x) => ({ ...x, macros: x.macros.map((y) => (y.id === m.id ? { ...y, uses: y.uses + 1 } : y)) })); toast(`Macro “${m.title}” inserted`); } }}>
+                    <option value="">Insert macro…</option>{s.macros.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select>}</div>
+                {phase === "streaming" ? <div className="caret mt-1 min-h-40 whitespace-pre-wrap rounded-lg border border-border bg-background p-3 text-sm" aria-label="Draft reply, streaming">{draft}</div> :
+                  <ReplyBox boxRef={draftRef} readOnly={!canApprove} value={draft} onChange={(v) => { setDraft(v); setEdit(true); }} />}
+                {sources.length > 0 && (
+                  <div className="mt-2"><p className="text-xs font-medium">Sources used</p>
+                    <ul className="mt-1 flex flex-wrap gap-1.5">{sources.map((x, i) => <li key={x.id}><button onClick={() => setOpenSrc(openSrc === x.id ? null : x.id)} aria-expanded={openSrc === x.id} className="min-h-9 rounded-lg border border-border bg-muted px-2.5 text-xs hover:border-primary"><span className="font-mono text-accent">[{i + 1}]</span> {x.title}</button></li>)}</ul>
+                    {sources.filter((x) => x.id === openSrc).map((x) => <p key={x.id} className="mt-2 rounded-lg border border-border p-3 text-sm text-muted-foreground"><strong className="text-foreground">{x.title}:</strong> {x.excerpt}</p>)}</div>
+                )}
+                {canApprove && <>
+                  <details className="mt-3 border-t border-border pt-2">
+                    <summary className="min-h-9 cursor-pointer py-1.5 text-sm font-medium">Edit the ticket or add an instruction, then re-run</summary>
+                    <label htmlFor="rr" className="mt-2 block text-xs font-medium">Customer message (corrects what the agent reads)</label>
+                    <textarea id="rr" rows={3} value={rerunText} onChange={(e) => setRerunText(e.target.value)} maxLength={2000} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" />
+                    <label htmlFor="ins" className="mt-2 block text-xs font-medium">Instruction for the drafter {live ? "" : "(used only with a live model)"}</label>
+                    <input id="ins" value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="e.g. Shorter, and mention the 5-day refund timeline" className={cn(inputCls, "mt-1")} maxLength={300} />
+                    <Button size="sm" className="mt-2" disabled={busy || !rerunText.trim()} onClick={() => void execute({ body: rerunText, instruction })}>Re-run agent</Button>
+                  </details>
+                </>}
+              </>
+            )}
+          </section>
+        )}
+      </div>
+      {deciding && run && (
+        <div role="region" aria-label="Decision bar" className="no-print sticky bottom-0 z-20 border-t-2 border-primary/40 bg-card px-4 py-2.5 shadow-[0_-6px_16px_-12px_rgb(0_0_0/0.35)] sm:px-6 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--nav-h)]">
+          {formErr && <p role="alert" className="mb-1 text-sm text-bad">{formErr}</p>}
+          <p className="truncate text-xs text-muted-foreground"><strong className="text-foreground">{VERB[run.proposal.kind]}{moneyKind ? ` ${money(Number(amount) || 0)}` : ""}</strong>{moneyKind && order ? ` · ${order.id}` : ""} · demo, nothing is sent</p>
+          <div className="mt-1.5 flex gap-2">
+            <Button className="flex-1 sm:flex-none" onClick={() => decide("approved")} disabled={phase !== "done"}>{OK[run.proposal.kind]} <kbd className="hidden rounded border border-primary-foreground/40 px-1 text-[11px] sm:inline">a</kbd></Button>
+            <Button variant="outline" onClick={() => decide("rejected")} disabled={phase !== "done"}>Reject</Button>
+          </div>
+        </div>
+      )}
+      </div>
+
+      <aside className="min-w-0 border-t border-border bg-sidebar xl:border-l xl:border-t-0" aria-label="What the agent did">
         <section className="p-4" aria-labelledby="ag-h" aria-live="polite">
           <div className="flex items-center justify-between gap-2"><h3 id="ag-h" className={h3}>What the agent did</h3>
             {run && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void execute()}><Icon name="refresh" size={14} />Run again <kbd className="rounded border border-border px-1 text-[11px]">r</kbd></Button>}</div>
@@ -159,7 +218,7 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
                 <li key={st.n} className="rise relative flex gap-3 pb-3 text-sm last:pb-0">
                   {i < Math.min(shown, run.steps.length) - 1 && <span aria-hidden className="absolute bottom-0 left-[13px] top-7 w-px bg-border" />}
                   <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-card", st.ok ? "border-primary/40 text-primary" : "border-bad/50 text-bad")}><ToolIcon tool={st.tool} width={14} height={14} /></span>
-                  <div className="min-w-0 pt-0.5"><p className="font-medium">{st.title}{!st.ok && <span className="sr-only"> (no match)</span>}</p><p className="break-words text-[13px] text-muted-foreground">{st.output}</p></div>
+                  <div className="min-w-0 pt-0.5"><p className="font-medium">{st.title}{!st.ok && <span className="sr-only"> (no match)</span>}</p><p className="break-words text-[13px] text-muted-foreground">{stepOutput(st, t, s.members.find((m) => m.id === t.decision?.by)?.name)}</p></div>
                 </li>
               ))}
             </ol>
@@ -193,59 +252,22 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
         <Timeline s={s} id={t.id} now={now} />
       </aside>
 
-      <div className="min-w-0 px-4 py-4 sm:px-6 xl:col-start-1 xl:row-start-2 xl:pt-0">
-        {!canApprove && !decided && <p className="mb-3 max-w-2xl rounded-lg bg-warn-bg p-3 text-sm text-warn">Your role ({ROLE_LABEL[user.role]}) is read-only. An Admin or Agent can approve actions.</p>}
-        {run && traced && (
-          <section className={cn("max-w-2xl rounded-2xl rounded-tr-sm border bg-card p-4 xl:ml-8", decided ? "border-border" : "border-2 border-primary/40")} aria-labelledby="dr-h">
-            {decided ? (
-              <>
-                <h3 id="dr-h" className="font-display text-lg font-semibold">Decision recorded</h3>
-                <p className="mt-1 text-sm"><strong>{t.decision!.status === "approved" ? "Approved" : "Rejected"}</strong> by {s.members.find((m) => m.id === t.decision!.by)?.name ?? "a reviewer"}: {VERB[t.decision!.kind]}{t.decision!.amount !== undefined ? ` ${money(t.decision!.amount)}` : ""}{t.decision!.edited ? " (reply edited)" : ""}.</p>
-                <p className="mt-3 whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{t.decision!.reply}</p>
-                <p className="mt-2 text-xs text-muted-foreground">Simulated: no email was sent and no money moved.</p>
-                <Button variant="outline" size="sm" className="mt-3" disabled={!canApprove} onClick={reopen}>Reopen ticket</Button>
-              </>
-            ) : (
-              <>
-                <h3 id="dr-h" className="font-display text-lg font-semibold">Proposed action: needs your approval</h3>
-                <p className="mt-1 text-sm"><strong>{VERB[run.proposal.kind]}</strong>{moneyKind && order ? ` for order ${order.id}` : ""}. <span className="text-muted-foreground">{run.proposal.reason}</span></p>
-                {moneyKind && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2"><label htmlFor="amt" className="text-xs font-medium">Amount (USD, max {order ? money(order.total) : "n/a"})</label>
-                    <input id="amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={phase !== "done" || !canApprove} className={cn(inputCls, "w-28")} /></div>
-                )}
-                <div className="mt-3 flex items-center justify-between gap-2"><label htmlFor="reply" className="text-xs font-medium">Draft reply {phase === "streaming" ? "(writing…)" : `(${draft.length}/${MAX_REPLY})`}</label>
-                  {phase === "done" && canApprove && <select aria-label="Insert a macro" className={cn(select, "max-w-[10rem] text-xs")} value="" onChange={(e) => { const m = s.macros.find((x) => x.id === e.target.value); if (m) { setDraft(m.body.replace("{{name}}", t.name.split(" ")[0])); update((x) => ({ ...x, macros: x.macros.map((y) => (y.id === m.id ? { ...y, uses: y.uses + 1 } : y)) })); toast(`Macro “${m.title}” inserted`); } }}>
-                    <option value="">Insert macro…</option>{s.macros.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select>}</div>
-                {phase === "streaming" ? <div className="caret mt-1 min-h-40 whitespace-pre-wrap rounded-lg border border-border bg-background p-3 text-sm" aria-label="Draft reply, streaming">{draft}</div> :
-                  <textarea id="reply" ref={draftRef} rows={8} readOnly={!canApprove} value={draft} onChange={(e) => { setDraft(e.target.value); setEdit(true); }} maxLength={MAX_REPLY + 200} className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm leading-relaxed" />}
-                {sources.length > 0 && (
-                  <div className="mt-2"><p className="text-xs font-medium">Sources used</p>
-                    <ul className="mt-1 flex flex-wrap gap-1.5">{sources.map((x, i) => <li key={x.id}><button onClick={() => setOpenSrc(openSrc === x.id ? null : x.id)} aria-expanded={openSrc === x.id} className="min-h-9 rounded-lg border border-border bg-muted px-2.5 text-xs hover:border-primary"><span className="font-mono text-accent">[{i + 1}]</span> {x.title}</button></li>)}</ul>
-                    {sources.filter((x) => x.id === openSrc).map((x) => <p key={x.id} className="mt-2 rounded-lg border border-border p-3 text-sm text-muted-foreground"><strong className="text-foreground">{x.title}:</strong> {x.excerpt}</p>)}</div>
-                )}
-                {formErr && <p role="alert" className="mt-2 text-sm text-bad">{formErr}</p>}
-                {canApprove && <>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button onClick={() => decide("approved")} disabled={phase !== "done"}>{OK[run.proposal.kind]} <kbd className="rounded border border-primary-foreground/40 px-1 text-[11px]">a</kbd></Button>
-                    <Button variant="outline" onClick={() => decide("rejected")} disabled={phase !== "done"}>Reject</Button>
-                  </div>
-                  <p className="mt-2 text-xs text-muted-foreground">Nothing is sent until you approve, and in this demo nothing is sent at all.</p>
-                  <details className="mt-3 border-t border-border pt-2">
-                    <summary className="min-h-9 cursor-pointer py-1.5 text-sm font-medium">Edit the ticket or add an instruction, then re-run</summary>
-                    <label htmlFor="rr" className="mt-2 block text-xs font-medium">Customer message (corrects what the agent reads)</label>
-                    <textarea id="rr" rows={3} value={rerunText} onChange={(e) => setRerunText(e.target.value)} maxLength={2000} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" />
-                    <label htmlFor="ins" className="mt-2 block text-xs font-medium">Instruction for the drafter {live ? "" : "(used only with a live model)"}</label>
-                    <input id="ins" value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="e.g. Shorter, and mention the 5-day refund timeline" className={cn(inputCls, "mt-1")} maxLength={300} />
-                    <Button size="sm" className="mt-2" disabled={busy || !rerunText.trim()} onClick={() => void execute({ body: rerunText, instruction })}>Re-run agent</Button>
-                  </details>
-                </>}
-              </>
-            )}
-          </section>
-        )}
-      </div>
     </article>
   );
+}
+
+/** The reply grows with its text, so the sign-off is never hidden behind an inner scroll. */
+function ReplyBox({ boxRef, value, readOnly, onChange }: { boxRef: React.RefObject<HTMLTextAreaElement | null>; value: string; readOnly: boolean; onChange: (v: string) => void }) {
+  const fit = useCallback(() => { const el = boxRef.current; if (!el) return; el.style.height = "auto"; el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`; }, [boxRef]);
+  useLayoutEffect(fit, [fit, value]);
+  useEffect(() => {
+    const el = boxRef.current; if (!el) return;
+    let width = 0;
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; fit(); } });
+    ro.observe(el); void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [boxRef, fit]);
+  return <textarea id="reply" ref={boxRef} rows={4} readOnly={readOnly} value={value} onChange={(e) => onChange(e.target.value)} maxLength={MAX_REPLY + 200} className="mt-1 block w-full resize-none overflow-hidden rounded-lg border border-border bg-background p-3 text-sm leading-relaxed" />;
 }
 
 function Timeline({ s, id, now }: { s: State; id: string; now: number }) {

@@ -7,6 +7,28 @@ test("landing page leads to a one-click demo", async ({ page }) => {
   await page.getByRole("link", { name: /demo/i }).first().click();
   await expect(page).toHaveURL(/signin/);
 });
+test("the landing page lets a visitor approve, and the comparison fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Approve $89.00 refund" }).click();
+  await expect(page.getByText("Approved by you")).toBeVisible();
+  const them = await page.getByText("The model, within a prompt").boundingBox();
+  expect(them!.x + them!.width).toBeLessThanOrEqual(360);
+});
+test("Approve is on the first screen, the reply is not clipped, and the trace follows the decision", async ({ page }) => {
+  for (const [width, height] of [[360, 740], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    if (width === 360) await signIn(page);
+    await page.goto("/app/inbox/?t=T-01");
+    const bar = page.getByRole("region", { name: "Decision bar" });
+    await expect(bar.getByRole("button", { name: /^Approve/ })).toBeEnabled({ timeout: 20_000 });
+    await expect(bar.getByRole("button", { name: /^Approve/ })).toBeInViewport({ ratio: 1 });
+    expect(await page.locator("#reply").evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  }
+  await page.getByRole("button", { name: /^Approve/ }).click();
+  await expect(page.getByText(/Approved by Priya Raman \(simulated/)).toBeVisible();
+  await expect(page.getByText("Waiting for a person to approve it")).toHaveCount(0);
+});
 test("unauthenticated app redirects to sign-in", async ({ page }) => {
   await page.goto("/app/inbox/");
   await expect(page).toHaveURL(/signin/, { timeout: 15_000 });
@@ -35,7 +57,7 @@ test("the first screen is the inbox with plain agent step names, and filters sit
   await signIn(page);
   await expect(page.getByRole("region", { name: "Ticket list" })).toBeVisible();
   await expect(page.getByText("Read the ticket").first()).toBeVisible();
-  await expect(page.getByText("Found order AF-48201").first()).toBeVisible();
+  await expect(page.getByText("Found order AF-48206").first()).toBeVisible();
   await expect(page.getByText(/classify_intent|lookup_order|check_policy|draft_reply/)).toHaveCount(0);
   await expect(page.getByLabel("Sort tickets")).toHaveCount(0);
   await page.getByRole("button", { name: "Filters" }).click();
