@@ -11,3 +11,4 @@ Verified (5 Dec 2026 UTC): redesign live and matches the local build's markup; t
 Verified live (6 Dec IST): Design QA fixes deployed and checked in Chromium at 1280/360; demo screens retaken. QA re-score pending.
 Design QA 7 Dec (7.8) fixes: all 5 items, 855950c. 'agent' = AI only, people = support rep; e2e port 4693 (4391 clashed with invoicedesk); state key v4. Gates: 36 unit, 14 e2e + axe. QA re-score pending.
 Design QA round 2 (7 Dec, 7.8): all 5 items, 5f1086a. Audit = cards below lg, wording in lib/audit-labels.ts; landing ends with policy outcomes (plans now only on Billing); state key v5. 38 unit, 15 e2e+axe. Last fix round; QA re-score pending.
+- 7 Dec: fixed random light-mode load + React #418 (theme script moved into <body>, ThemeKeeper; e2e now serves with public/_headers). "an $89.00" wording.

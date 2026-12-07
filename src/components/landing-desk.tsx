@@ -7,7 +7,7 @@ const EVIDENCE = [
   ["Return window", "30 days from delivery. This request is inside it."],
   ["Refund limit", "$89.00 is under the $150 limit, so a support rep may approve it."],
 ];
-const DRAFT = "Hi Maya, I'm sorry the blanket is too heavy. It is inside our 30-day return window, so once you approve, a $89.00 refund goes back to your original payment method.";
+const DRAFT = "Hi Maya, I'm sorry the blanket is too heavy. It is inside our 30-day return window, so once you approve, an $89.00 refund goes back to your original payment method.";
 
 /** The approval moment, playable on the landing page. Local state only: nothing is sent or stored. */
 export function ApprovalDesk() {
