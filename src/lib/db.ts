@@ -4,7 +4,7 @@ import type { ActionKind } from "./data";
 import type { Run } from "./agent";
 
 export type Role = "admin" | "agent" | "qa" | "viewer";
-export const ROLE_LABEL: Record<Role, string> = { admin: "Admin", agent: "Agent", qa: "QA reviewer", viewer: "Viewer" };
+export const ROLE_LABEL: Record<Role, string> = { admin: "Admin", agent: "Support rep", qa: "QA reviewer", viewer: "Viewer" };
 export type Member = { id: string; name: string; email: string; role: Role; status: "active" | "invited"; lastActive: string };
 export type TicketStatus = "open" | "resolved" | "escalated";
 export type Channel = "email" | "chat" | "form";
@@ -31,7 +31,7 @@ export type State = {
   settings: Settings; onboarding: Onboarding; nextId: number;
 };
 
-export const KEY = "supportpilot:v3";
+export const KEY = "supportpilot:v4";
 export const MAX_AUDIT = 800;
 /** The sample workspace clock starts here and then runs in real time, so SLA timers and "x ago" make sense. */
 export const SAMPLE_START = Date.parse("2026-12-01T09:30:00Z");

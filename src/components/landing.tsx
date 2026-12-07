@@ -8,19 +8,19 @@ const AGENT = ["Reads the ticket and says how sure it is", "Finds the order", "A
 const PERSON = ["Approves or rejects every refund and cancellation", "Edits the reply before it goes", "Takes over complaints, legal threats and personal requests", "Can reopen a ticket; every step is recorded with who and when"];
 const INSIDE = [
   ["Shared inbox", "Sorted by what is due first, with saved views, search, bulk actions and keyboard shortcuts."],
-  ["Evals", "Run the agent over hand-labelled tickets and see intent, order and action accuracy, plus unsafe refunds."],
+  ["Evals", "Run the AI over hand-labelled tickets and see intent, order and action accuracy, plus unsafe refunds."],
   ["Analytics", "Approval and edit rates, escalation reasons, CSAT and cost per ticket for the range you pick."],
-  ["Roles and audit", "Admin, agent, QA reviewer and viewer. Approvals, edits and assignments are logged."],
+  ["Roles and audit", "Admin, support rep, QA reviewer and viewer. Approvals, edits and assignments are logged."],
   ["Your own model", "A labelled rule-based demo mode offline, or OpenAI, Anthropic or Gemini with your key."],
 ];
 const ROWS = [
-  ["See why the agent decided", "Every step, source and confidence on screen", "Often a summary or a score"],
+  ["See why the AI decided", "Every step, source and confidence on screen", "Often a summary or a score"],
   ["Who decides a refund", "Policy code + a human approval", "The model, within a prompt"],
   ["How you pay", "Flat plan, no per-resolution fee", "Seats + add-ons + per-outcome fees"],
   ["Try it first", "Free demo, no key, no sign-up", "Sales call or trial setup"],
 ];
 const FAQS = [
-  ["Is this a real product?", "It is a portfolio demo built by Akshay Kumar to show how a support agent with human approval can work. The shop, customers and numbers are made up. No emails are sent and no money moves."],
+  ["Is this a real product?", "It is a portfolio demo built by Akshay Kumar to show how AI customer support with human approval can work. The shop, customers and numbers are made up. No emails are sent and no money moves."],
   ["Does it call an AI model?", "By default no: demo mode uses a keyword-based classifier and templates, and says so on screen. Add your own OpenAI, Anthropic or Gemini key in Settings to stream real model drafts. The key stays in memory only."],
   ["Where is my data?", "In your browser's local storage. Nothing is uploaded. Use “Reset demo data” in Settings to start over."],
 ];
@@ -44,7 +44,7 @@ export function Landing() {
       <main id="main" className="mx-auto max-w-6xl px-4">
         <section className="pb-14 pt-6 sm:pt-10">
           <div className="grid items-end gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
-            <h1 className="font-display text-3xl font-semibold leading-[1.08] sm:text-5xl">The agent does the legwork. You approve the refund.</h1>
+            <h1 className="font-display text-3xl font-semibold leading-[1.08] sm:text-5xl">AI does the legwork. You approve the refund.</h1>
             <p className="text-muted-foreground">SupportPilot is a support desk where no money moves without a person. Try the decision below, then open the full workspace: no sign-up or key.</p>
           </div>
           <div className="mt-6"><ApprovalDesk /></div>
@@ -52,7 +52,7 @@ export function Landing() {
 
         <Band id="how" title="Who may do what">
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-            {([["The agent, on its own", AGENT], ["Only a person", PERSON]] as const).map(([h, list]) => (
+            {([["The AI, on its own", AGENT], ["Only a person", PERSON]] as const).map(([h, list]) => (
               <div key={h}><h3 className="border-b-2 border-foreground/80 pb-2 font-display text-xl font-semibold">{h}</h3>
                 <ul>{list.map((x) => <li key={x} className="border-b border-border py-3">{x}</li>)}</ul></div>
             ))}
@@ -65,7 +65,7 @@ export function Landing() {
           </dl>
         </Band>
 
-        <Band id="compare" title="Next to a typical AI helpdesk" note="Based on public pages of Intercom, Zendesk, Decagon, Gorgias and Front (research/COMPETITORS.md in the repo). Typical means common, not universal.">
+        <Band id="compare" title="Next to a typical AI helpdesk" note="Based on public pages of Intercom, Zendesk, Decagon, Gorgias and Front. Typical means common, not universal.">
           <div aria-hidden className="hidden grid-cols-[1fr_1.1fr_1.1fr] gap-6 border-b-2 border-foreground/80 pb-2 text-sm font-semibold sm:grid"><span>Question</span><span className="text-primary">SupportPilot</span><span>Typical AI helpdesk</span></div>
           <ul className="border-t border-border sm:border-t-0">
             {ROWS.map(([q, us, them]) => (

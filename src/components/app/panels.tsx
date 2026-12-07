@@ -1,11 +1,13 @@
 "use client";
+import { INTENT_LABEL, type Intent } from "@/lib/data";
 import { useEffect, useState } from "react";
 import { runEvals, type EvalReport } from "@/lib/evals";
 import { DEFAULT_COST, estimate, parseNum, type CostInputs } from "@/lib/cost";
 import { TICKETS } from "@/lib/data";
 import { Button, Card } from "@/components/kit/ui";
 
-const pretty = (v: string) => v.replace(/_/g, " ");
+const ACTION: Record<string, string> = { refund: "Refund", cancel: "Cancel the order", reply: "Reply only", escalate: "Hand to a person" };
+const Outcome = ({ intent, action }: { intent: Intent; action: string }) => <><span className="block">{INTENT_LABEL[intent]}</span><span className="block text-xs text-muted-foreground">Action: {ACTION[action] ?? action}</span></>;
 export function EvalPanel() {
   const [r, setR] = useState<EvalReport | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,11 +36,11 @@ export function EvalPanel() {
           </div>
           <h3 className="mt-6 text-sm font-semibold">Ticket by ticket, misses first</h3>
           <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Eval results table, scrollable">
-            <table className="w-full min-w-[560px] text-left text-sm">
+            <table className="block w-full text-left text-sm sm:table">
               <caption className="sr-only">Per-ticket eval results</caption>
-              <thead><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-2 pr-3">Ticket</th><th scope="col" className="pr-3">Expected</th><th scope="col" className="pr-3">Agent proposed</th><th scope="col">Result</th></tr></thead>
-              <tbody>{rows.map((x) => { const ok = x.intentOk && x.actionOk; return (
-                <tr key={x.ticket.id} className="border-b border-border/70"><td className="py-2 pr-3"><span className="tnum text-muted-foreground">{x.ticket.id}</span> {x.ticket.subject}</td><td className="pr-3">{pretty(x.ticket.label!.intent)}, {x.ticket.label!.action}</td><td className="pr-3">{pretty(x.intent)}, {x.action}</td><td><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ok ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>{ok ? "Pass" : "Miss"}</span></td></tr>
+              <thead className="sr-only sm:not-sr-only sm:table-header-group"><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-2 pr-3">Ticket</th><th scope="col" className="pr-3">Expected</th><th scope="col" className="pr-3">AI proposed</th><th scope="col">Result</th></tr></thead>
+              <tbody className="block sm:table-row-group">{rows.map((x) => { const ok = x.intentOk && x.actionOk; return (
+                <tr key={x.ticket.id} className="grid grid-cols-2 gap-x-3 border-b border-border/70 py-2 sm:table-row sm:py-0"><td className="col-span-2 font-medium sm:py-2 sm:pr-3 sm:font-normal"><span className="tnum text-muted-foreground">{x.ticket.id}</span> {x.ticket.subject}</td><td className="py-1 sm:py-2 sm:pr-3"><span className="block text-xs font-semibold sm:hidden">Expected</span><Outcome intent={x.ticket.label!.intent} action={x.ticket.label!.action} /></td><td className="py-1 sm:py-2 sm:pr-3"><span className="block text-xs font-semibold sm:hidden">AI proposed</span><Outcome intent={x.intent} action={x.action} /></td><td className="col-span-2"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ok ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>{ok ? "Pass" : "Miss"}</span></td></tr>
               ); })}</tbody>
             </table>
           </div>
@@ -57,7 +59,7 @@ const FIELDS: { k: keyof CostInputs; label: string; min: number; max: number }[]
   { k: "priceIn", label: "Model price per 1M input tokens (USD)", min: 0, max: 1000 },
   { k: "priceOut", label: "Model price per 1M output tokens (USD)", min: 0, max: 1000 },
   { k: "reviewMinutes", label: "Human review time per AI ticket (minutes)", min: 0, max: 120 },
-  { k: "agentHourly", label: "Agent hourly cost (USD)", min: 0, max: 1000 },
+  { k: "agentHourly", label: "Support rep hourly cost (USD)", min: 0, max: 1000 },
 ];
 const usd = (n: number, d = 2) => `$${n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 

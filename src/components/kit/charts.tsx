@@ -26,23 +26,34 @@ export type Pt = { x: string; a: number; b: number };
 export const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 /** Paired day columns drawn in HTML, so labels stay at a readable size on any width and never collide. */
 export function DayBars({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel: string; bLabel: string; label: string }) {
-  const max = Math.max(4, ...data.map((d) => Math.max(d.a, d.b)));
+  const max = Math.ceil(Math.max(4, ...data.map((d) => Math.max(d.a, d.b))) / 4) * 4;
+  const ticks = [max, max / 2, 0];
+  const bar = (n: number, tone: string) => (
+    <span className={`relative w-1/2 max-w-3 rounded-t-sm ${tone}`} style={{ height: `${(n / max) * 100}%` }}>
+      {n > 0 && <span className="tnum absolute bottom-full left-1/2 hidden -translate-x-1/2 text-[11px] leading-4 text-muted-foreground sm:block">{n}</span>}
+    </span>
+  );
   return (
     <div role="img" aria-label={label}>
-      <p className="mb-3 flex gap-4 text-[13px] text-muted-foreground" aria-hidden>
+      <p className="mb-5 flex gap-4 text-[13px] text-muted-foreground" aria-hidden>
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-primary" />{aLabel}</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-accent" />{bLabel}</span>
-        <span className="tnum ml-auto">peak {max}</span>
+        <span className="ml-auto">Tickets per day</span>
       </p>
-      <div className="flex h-40 items-end gap-1 border-b border-border sm:gap-2" aria-hidden>
-        {data.map((d) => (
-          <div key={d.x} className="flex h-full min-w-0 flex-1 items-end justify-center gap-px" title={`${shortDay(d.x)}: ${d.a} ${aLabel.toLowerCase()}, ${d.b} ${bLabel.toLowerCase()}`}>
-            <span className="w-1/2 max-w-3 rounded-t-sm bg-primary" style={{ height: `${(d.a / max) * 100}%` }} />
-            <span className="w-1/2 max-w-3 rounded-t-sm bg-accent" style={{ height: `${(d.b / max) * 100}%` }} />
-          </div>
-        ))}
+      <div className="flex gap-2" aria-hidden>
+        <div className="tnum relative h-40 w-5 shrink-0 text-right text-xs text-muted-foreground">
+          {ticks.map((v) => <span key={v} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: `${(v / max) * 100}%` }}>{v}</span>)}
+        </div>
+        <div className="relative flex h-40 min-w-0 flex-1 items-end gap-1 border-b border-border sm:gap-2">
+          {ticks.slice(0, 2).map((v) => <span key={v} className="absolute inset-x-0 border-t border-border/60" style={{ bottom: `${(v / max) * 100}%` }} />)}
+          {data.map((d) => (
+            <div key={d.x} className="relative flex h-full min-w-0 flex-1 items-end justify-center gap-px" title={`${shortDay(d.x)}: ${d.a} ${aLabel.toLowerCase()}, ${d.b} ${bLabel.toLowerCase()}`}>
+              {bar(d.a, "bg-primary")}{bar(d.b, "bg-accent")}
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="tnum mt-1.5 flex justify-between text-xs text-muted-foreground" aria-hidden>
+      <div className="tnum ml-7 mt-1.5 flex justify-between text-xs text-muted-foreground" aria-hidden>
         <span>{shortDay(data[0].x)}</span><span>{shortDay(data[Math.floor((data.length - 1) / 2)].x)}</span><span>{shortDay(data[data.length - 1].x)}</span>
       </div>
     </div>

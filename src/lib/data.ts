@@ -34,8 +34,8 @@ export const POLICY = {
     { id: "returns", title: "Returns", text: "Unused items can be returned within 30 days of delivery for a full refund to the original payment method. Final-sale items cannot be returned." },
     { id: "damaged", title: "Damaged or wrong item", text: "Report within 14 days of delivery. We refund or replace in full; no return is needed." },
     { id: "cancel", title: "Cancellations", text: "Orders can be cancelled until they ship. Once shipped, use the returns process." },
-    { id: "shipping", title: "Shipping", text: "Standard delivery takes 3–7 business days. If a parcel is more than 5 days past its estimate, a human agent arranges a reship or refund." },
-    { id: "limit", title: "Refund approval limit", text: "A human approves every refund. Refunds over $150 need a senior agent, so the AI only escalates them." },
+    { id: "shipping", title: "Shipping", text: "Standard delivery takes 3–7 business days. If a parcel is more than 5 days past its estimate, a support rep arranges a reship or refund." },
+    { id: "limit", title: "Refund approval limit", text: "A human approves every refund. Refunds over $150 need a senior rep, so the AI only escalates them." },
   ],
 };
 

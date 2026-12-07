@@ -5,9 +5,9 @@ import { signIn } from "./helpers";
 const axe = fs.readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 type R = { violations: { id: string; nodes: { target: string[] }[] }[] };
 for (const scheme of ["light", "dark"] as const) for (const width of [1280, 360]) {
-  test(`axe: 0 violations, ${scheme} ${width}px, all pages`, async ({ browser, browserName }) => {
+  test(`axe: 0 violations, ${scheme} ${width}px, all pages`, async ({ browser, browserName, baseURL }) => {
     test.skip(browserName !== "chromium", "axe runs in Chromium only");
-    const page = await browser.newPage({ baseURL: "http://localhost:4391", reducedMotion: "reduce", colorScheme: scheme, viewport: { width, height: 900 } });
+    const page = await browser.newPage({ baseURL, reducedMotion: "reduce", colorScheme: scheme, viewport: { width, height: 900 } });
     await page.addInitScript((s) => localStorage.setItem("theme", s), scheme);
     await signIn(page);
     for (const p of ["/", "/signin/", "/app/", "/app/inbox/?t=T-02", "/app/knowledge/", "/app/analytics/", "/app/evals/", "/app/audit/", "/app/team/", "/app/integrations/", "/app/billing/", "/app/settings/"]) {

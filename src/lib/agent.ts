@@ -66,7 +66,7 @@ export async function runAgent(t: Ticket, deps: Deps, mode: "demo" | "live"): Pr
   if (intent === "policy_question" && !faq) policy = { kind: "escalate", rule: "FAQ", reason: "No FAQ answer found." };
   const verdict = { refund: "Refund allowed", cancel: "Cancellation allowed", reply: "Reply only", escalate: "Needs a person" }[policy.kind];
   add("check_policy", "Checked the policy", `${intent}${order ? ` · ${order.id}` : ""}`, `${verdict}${policy.amount !== undefined ? ` (${money(policy.amount)})` : ""}. ${policy.reason}`, "rules", true, policy.rule);
-  if (policy.kind === "escalate") add("escalate", "Handed to a person", policy.rule, "Left a note for a senior agent", "rules");
+  if (policy.kind === "escalate") add("escalate", "Handed to a person", policy.rule, "Left a note for a senior rep", "rules");
 
   const ctx: DraftCtx = { intent, order, policy, faq, name: order ? order.customer.split(" ")[0] : firstName(t.from) };
   const d = await deps.draft(ctx, t);

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 const EVIDENCE = [
-  ["Order AF-48201", "Merino Throw Blanket, $89.00. Delivered 20 Nov, 11 days ago."],
+  ["Order AF-48201", "Merino Throw Blanket, $89.00. Delivered Nov 20, 11 days ago."],
   ["Return window", "30 days from delivery. This request is inside it."],
-  ["Refund limit", "$89.00 is under the $150 limit, so an agent may approve it."],
+  ["Refund limit", "$89.00 is under the $150 limit, so a support rep may approve it."],
 ];
 const DRAFT = "Hi Maya, I'm sorry the blanket is too heavy. It is inside our 30-day return window, so once you approve, a $89.00 refund goes back to your original payment method.";
 
@@ -14,7 +14,7 @@ export function ApprovalDesk() {
   const [choice, setChoice] = useState<"approved" | "rejected" | null>(null);
   const log = [
     ["09:24", "Maya Chen wrote in"],
-    ["09:24", "Agent read the ticket, checked the order and policy, wrote a draft"],
+    ["09:24", "AI read the ticket, checked the order and policy, wrote a draft"],
     ["09:30", choice === "approved" ? "You approved the $89.00 refund (pretend: no money moved)" : choice === "rejected" ? "You rejected the draft. The ticket stays open for a person" : "Waiting for you"],
   ];
   const col = "min-w-0 px-4 py-5 sm:px-6";
@@ -28,7 +28,7 @@ export function ApprovalDesk() {
           <p className="mt-2 text-sm text-muted-foreground">Maya Chen, made-up customer</p>
         </div>
         <div className={`${col} border-b border-border bg-sidebar lg:border-b-0 lg:border-r`}>
-          <h2 className={label}>The agent checked</h2>
+          <h2 className={label}>The AI checked</h2>
           <dl className="mt-1 divide-y divide-border">
             {EVIDENCE.map(([k, v]) => <div key={k} className="py-2.5"><dt className="text-sm font-semibold">{k}</dt><dd className="text-sm text-muted-foreground">{v}</dd></div>)}
           </dl>

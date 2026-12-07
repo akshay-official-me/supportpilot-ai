@@ -1,4 +1,5 @@
 "use client";
+import { niceDay } from "@/lib/tools";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INTENT_LABEL, ORDERS } from "@/lib/data";
@@ -93,7 +94,7 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
     update((x) => {
       let n = patchTicket(x, t.id, { decision: d, status: newStatus, assignee: t.assignee ?? x.me, resolvedAt: newStatus === "resolved" ? d.at : undefined, tags: status === "rejected" ? [...new Set([...t.tags, "needs human reply"])] : t.tags });
       n = addAudit(n, t.id, `${status} ${d.kind}`, `${d.edited ? "reply edited, " : ""}${d.amount !== undefined ? `$${d.amount}, ` : ""}${run.orderId ?? "no order"}`);
-      if (newStatus === "escalated") n = addNotice(n, `Escalated: ${t.id}`, `${t.subject}. Waiting for a senior agent.`, `/app/inbox/?t=${t.id}`);
+      if (newStatus === "escalated") n = addNotice(n, `Escalated: ${t.id}`, `${t.subject}. Waiting for a senior rep.`, `/app/inbox/?t=${t.id}`);
       return markStep(n, "approve");
     });
     toast(status === "approved" ? `${VERB[d.kind]} approved (simulated: nothing was sent)` : "Draft rejected. Ticket stays open for a human reply.", {
@@ -148,7 +149,7 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
       </div>
 
       <div className="min-w-0 flex-1 px-4 pb-4 sm:px-6">
-        {!canApprove && !decided && <p className="mb-3 max-w-2xl rounded-lg bg-warn-bg p-3 text-sm text-warn">Your role ({ROLE_LABEL[user.role]}) is read-only. An Admin or Agent can approve actions.</p>}
+        {!canApprove && !decided && <p className="mb-3 max-w-2xl rounded-lg bg-warn-bg p-3 text-sm text-warn">Your role ({ROLE_LABEL[user.role]}) is read-only. An Admin or Support rep can approve actions.</p>}
         {run && traced && (
           <section className={cn("max-w-2xl rounded-2xl rounded-tr-sm border bg-card p-4 xl:ml-8", decided ? "border-border" : "border-2 border-primary/40")} aria-labelledby="dr-h">
             {decided ? (
@@ -233,7 +234,7 @@ export function TicketDetail({ ticket: t, onBack }: { ticket: TicketRec; onBack:
         </section>
         {order && traced && (
           <section className={box} aria-labelledby="or-h"><h3 id="or-h" className={h3}>Order {order.id}</h3>
-            <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]"><dt className="text-muted-foreground">Item</dt><dd className="text-right">{order.item}</dd><dt className="text-muted-foreground">Total</dt><dd className="text-right">{money(order.total)}</dd><dt className="text-muted-foreground">Status</dt><dd className="text-right capitalize">{order.status}</dd>{order.deliveredOn && <><dt className="text-muted-foreground">Delivered</dt><dd className="text-right">{new Date(`${order.deliveredOn}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</dd></>}</dl>
+            <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]"><dt className="text-muted-foreground">Item</dt><dd className="text-right">{order.item}</dd><dt className="text-muted-foreground">Total</dt><dd className="text-right">{money(order.total)}</dd><dt className="text-muted-foreground">Status</dt><dd className="text-right capitalize">{order.status}</dd>{order.deliveredOn && <><dt className="text-muted-foreground">Delivered</dt><dd className="text-right">{niceDay(order.deliveredOn)}</dd></>}</dl>
           </section>
         )}
         <section className={cn(box, "no-print")}>

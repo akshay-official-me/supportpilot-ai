@@ -101,3 +101,14 @@ describe("store + validation", () => {
     expect(parseClassification('{"intent":"escalate","orderId":"DROP TABLE","confidence":7}')).toMatchObject({ orderId: null, confidence: 0.5 });
   });
 });
+
+describe("Design QA 7 Dec: customer wording", () => {
+  it("never pastes the internal policy reason into a refusal, and dates are readable", async () => {
+    for (const t of TICKETS) {
+      const r = await runAgent(t, heuristicDeps, "demo");
+      expect(r.proposal.reply).not.toMatch(/not returnable|window \d|limit \d|can't refund this one:|\d{4}-\d{2}-\d{2}/);
+    }
+    const sale = await runAgent(TICKETS.find((x) => x.id === "T-06")!, heuristicDeps, "demo");
+    expect(sale.proposal.reply).toContain("sold as final sale");
+  });
+});
