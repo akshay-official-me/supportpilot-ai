@@ -19,7 +19,7 @@ describe("policy", () => {
     expect(checkPolicy("cancel_order", o("AF-48204")).kind).toBe("cancel");
     expect(checkPolicy("cancel_order", o("AF-48202")).kind).toBe("reply");
   });
-  it("escalates very late parcels", () => expect(checkPolicy("order_status", o("AF-48208")).kind).toBe("escalate"));
+  it("escalates very late packages", () => expect(checkPolicy("order_status", o("AF-48208")).kind).toBe("escalate"));
   it("asks for order number when none", () => expect(checkPolicy("return_refund", null).kind).toBe("reply"));
   it("date math", () => expect(daysBetween("2026-11-20", "2026-12-01")).toBe(11));
 });

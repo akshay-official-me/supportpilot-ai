@@ -7,12 +7,13 @@ test("landing page leads to a one-click demo", async ({ page }) => {
   await page.getByRole("link", { name: /demo/i }).first().click();
   await expect(page).toHaveURL(/signin/);
 });
-test("the landing page lets a visitor approve, and the comparison fits a phone", async ({ page }) => {
+test("the landing page lets a visitor approve, and the rule outcomes fit a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   await page.getByRole("button", { name: "Approve $89.00 refund" }).click();
   await expect(page.getByText("Approved by you")).toBeVisible();
-  const them = await page.getByText("The model, within a prompt").boundingBox();
+  await expect(page.getByText("Held for a senior rep")).toBeVisible();
+  const them = await page.getByText("Held for a senior rep").boundingBox();
   expect(them!.x + them!.width).toBeLessThanOrEqual(360);
 });
 test("Approve is on the first screen, the reply is not clipped, and the trace follows the decision", async ({ page }) => {
@@ -93,4 +94,15 @@ test("inbox search, bulk select and CSV export", async ({ page }) => {
   const dl = page.waitForEvent("download");
   await page.getByRole("button", { name: /CSV/ }).first().click();
   expect((await dl).suggestedFilename()).toMatch(/\.csv$/);
+});
+
+test("the audit log reads as cards on a phone, in plain words", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signIn(page);
+  await page.goto("/app/audit/");
+  const list = page.getByRole("list", { name: "Audit log, newest first" });
+  await expect(list).toBeVisible();
+  await expect(page.getByRole("table")).toBeHidden();
+  expect(await list.innerText()).not.toMatch(/workspace created|approved (escalate|reply|refund)|\d{4}-\d\d-\d\d/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

@@ -23,7 +23,7 @@ export function SettingsPage() {
           <form className="mt-2 space-y-3" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; update((x) => addAudit({ ...x, settings: { ...x.settings, workspace: name.trim().slice(0, 60) } }, "—", "workspace renamed", name.trim())); toast("Workspace name saved"); }}>
             <Field label="Workspace name"><input className={inputCls} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} disabled={!admin} /></Field>
             <Button type="submit" disabled={!admin}>Save</Button>{!admin && <span className="ml-2 text-xs text-muted-foreground">Admins only</span>}</form></Card>
-        <Card><h2 className="font-display text-lg font-semibold">Behaviour and notifications</h2>
+        <Card><h2 className="font-display text-lg font-semibold">Behavior and notifications</h2>
           {tog("autoRun", "Run the agent when I open a ticket", "Turn off to run it by hand each time.")}
           {tog("digest", "Weekly digest notification", "A summary appears in your notifications.")}
           {tog("sound", "Sound on new escalations", "Not wired in this demo.")}</Card>

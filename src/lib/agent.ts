@@ -60,7 +60,7 @@ export async function runAgent(t: Ticket, deps: Deps, mode: "demo" | "live"): Pr
   let faq = null;
   if (intent === "policy_question") {
     faq = searchFaq(`${t.subject} ${t.body}`);
-    add("search_faq", faq ? "Found a help-centre answer" : "No help-centre answer", "ticket text", faq ? `“${faq.q}”` : "Nothing in the help centre matched", "rules", !!faq);
+    add("search_faq", faq ? "Found a help-center answer" : "No help-center answer", "ticket text", faq ? `“${faq.q}”` : "Nothing in the help center matched", "rules", !!faq);
   }
   let policy: PolicyResult = checkPolicy(intent, order);
   if (intent === "policy_question" && !faq) policy = { kind: "escalate", rule: "FAQ", reason: "No FAQ answer found." };

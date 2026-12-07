@@ -8,7 +8,7 @@ const STEPS: { id: string; title: string; href: string }[] = [
   { id: "run", title: "Re-run the agent on a ticket", href: "/app/inbox/?t=T-02" },
   { id: "approve", title: "Approve or reject a proposed action", href: "/app/inbox/?t=T-01" },
   { id: "assign", title: "Select tickets and assign them", href: "/app/inbox/" },
-  { id: "kb", title: "Edit a help-centre answer", href: "/app/knowledge/" },
+  { id: "kb", title: "Edit a help-center answer", href: "/app/knowledge/" },
   { id: "export", title: "Export tickets as CSV", href: "/app/analytics/" },
 ];
 

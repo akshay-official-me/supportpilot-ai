@@ -20,7 +20,7 @@ export function EvalPanel() {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-base font-semibold">Eval panel</h2>
-          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">The demo agent (keyword rules, not a language model) runs over {TICKETS.length} hand-labelled sample tickets, hard cases included. Live model runs are never mixed in.</p></div>
+          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">The demo agent (keyword rules, not a language model) runs over {TICKETS.length} hand-labeled sample tickets, hard cases included. Live model runs are never mixed in.</p></div>
         <Button variant="outline" onClick={run} disabled={busy}>{busy ? "Running…" : "Re-run evals"}</Button>
       </div>
       {!r ? <div className="skeleton mt-4 h-40" aria-busy="true" /> : (

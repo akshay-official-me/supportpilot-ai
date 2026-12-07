@@ -32,7 +32,7 @@ export function checkPolicy(intent: Intent, order: Order | null): PolicyResult {
   }
   if (intent === "cancel_order") {
     return order.status === "processing"
-      ? { kind: "cancel", rule: "cancellations", reason: "Not shipped yet, so it can be cancelled.", amount: order.total }
+      ? { kind: "cancel", rule: "cancellations", reason: "Not shipped yet, so it can be canceled.", amount: order.total }
       : { kind: "reply", rule: "cancellations", reason: `Already ${order.status}; cancellation is no longer possible, offer returns.` };
   }
   if (order.status !== "delivered" || sinceDelivery === null)
@@ -80,7 +80,7 @@ export function templateReply(c: DraftCtx): string {
         : o.status === "shipped" ? `${hi}Order ${o.id} (${o.item}) shipped on ${niceDay(o.shippedOn!)} with ${o.carrier} (tracking ${o.tracking}). Estimated delivery: ${niceDay(o.etaOn!)}.${bye}`
         : `${hi}Order ${o.id} (${o.item}) was delivered on ${niceDay(o.deliveredOn!)} by ${o.carrier} (tracking ${o.tracking}).${bye}`;
     case "cancel_order":
-      return c.policy.kind === "cancel" ? `${hi}Order ${o.id} hasn't shipped, so I've cancelled it and refunded ${money(o.total)} to your original payment method.${bye}`
+      return c.policy.kind === "cancel" ? `${hi}Order ${o.id} hasn't shipped, so I've canceled it and refunded ${money(o.total)} to your original payment method.${bye}`
         : `${hi}Order ${o.id} has already ${o.status === "shipped" ? "shipped" : "been delivered"}, so I can't cancel it. You can return it within ${POLICY.returnWindowDays} days of delivery for a refund.${bye}`;
     case "damaged_item":
     case "return_refund":

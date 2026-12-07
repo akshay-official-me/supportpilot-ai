@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 const EVIDENCE = [
-  ["Order AF-48201", "Merino Throw Blanket, $89.00. Delivered Nov 20, 11 days ago."],
+  ["Order AF-48201", "Merino Throw Blanket, $89.00. Delivered Nov 20, 2026, 11 days ago."],
   ["Return window", "30 days from delivery. This request is inside it."],
   ["Refund limit", "$89.00 is under the $150 limit, so a support rep may approve it."],
 ];

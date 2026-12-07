@@ -33,16 +33,16 @@ export const POLICY = {
   sections: [
     { id: "returns", title: "Returns", text: "Unused items can be returned within 30 days of delivery for a full refund to the original payment method. Final-sale items cannot be returned." },
     { id: "damaged", title: "Damaged or wrong item", text: "Report within 14 days of delivery. We refund or replace in full; no return is needed." },
-    { id: "cancel", title: "Cancellations", text: "Orders can be cancelled until they ship. Once shipped, use the returns process." },
-    { id: "shipping", title: "Shipping", text: "Standard delivery takes 3–7 business days. If a parcel is more than 5 days past its estimate, a support rep arranges a reship or refund." },
+    { id: "cancel", title: "Cancellations", text: "Orders can be canceled until they ship. Once shipped, use the returns process." },
+    { id: "shipping", title: "Shipping", text: "Standard delivery takes 3–7 business days. If a package is more than 5 days past its estimate, a support rep arranges a reship or refund." },
     { id: "limit", title: "Refund approval limit", text: "A human approves every refund. Refunds over $150 need a senior rep, so the AI only escalates them." },
   ],
 };
 
 export const FAQ = [
-  { q: "How long does shipping take?", a: "Standard delivery takes 3–7 business days after dispatch." },
+  { q: "How long does shipping take?", a: "Standard delivery takes 3–7 business days after shipping." },
   { q: "Do you ship internationally?", a: "Yes, to the US, Canada, UK and EU. Duties are paid by the buyer at delivery." },
-  { q: "How do I change my address?", a: "Reply with your order number before it ships and we update it. After dispatch the carrier must reroute." },
+  { q: "How do I change my address?", a: "Reply with your order number before it ships and we update it. After it ships the carrier must reroute." },
   { q: "Which payment methods do you accept?", a: "Major cards, PayPal and Apple Pay." },
 ];
 

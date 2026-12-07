@@ -31,7 +31,7 @@ export type State = {
   settings: Settings; onboarding: Onboarding; nextId: number;
 };
 
-export const KEY = "supportpilot:v4";
+export const KEY = "supportpilot:v5";
 export const MAX_AUDIT = 800;
 /** The sample workspace clock starts here and then runs in real time, so SLA timers and "x ago" make sense. */
 export const SAMPLE_START = Date.parse("2026-12-01T09:30:00Z");

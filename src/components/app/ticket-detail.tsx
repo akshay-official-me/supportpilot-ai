@@ -1,5 +1,6 @@
 "use client";
 import { niceDay } from "@/lib/tools";
+import { eventLabel } from "@/lib/audit-labels";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INTENT_LABEL, ORDERS } from "@/lib/data";
@@ -278,7 +279,7 @@ function Timeline({ s, id, now }: { s: State; id: string; now: number }) {
     <section className="no-print border-t border-border px-4 py-4" aria-labelledby="tl-h">
       <h3 id="tl-h" className="text-sm font-semibold">Activity</h3>
       <ol className="mt-2 space-y-1.5 border-l border-border pl-4">
-        {rows.map((a) => <li key={a.id} className="break-words text-xs"><span className="font-medium">{a.event}</span> <span className="text-muted-foreground">· {a.actor} · {timeAgo(a.at, now)}{a.detail ? ` · ${a.detail}` : ""}</span></li>)}
+        {rows.map((a) => <li key={a.id} className="break-words text-xs"><span className="font-medium">{eventLabel(a.event)}</span> <span className="text-muted-foreground">· {a.actor} · {timeAgo(a.at, now)}{a.detail ? ` · ${a.detail}` : ""}</span></li>)}
       </ol>
     </section>
   );

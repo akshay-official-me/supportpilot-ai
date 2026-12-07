@@ -1,4 +1,5 @@
 "use client";
+import { niceDay } from "@/lib/tools";
 import { PageHeader, Card, Badge, Button } from "@/components/kit/ui";
 import { Meter } from "@/components/kit/charts";
 import { useToast } from "@/components/kit/toast";
@@ -23,7 +24,7 @@ export function BillingPage() {
           <Button className="mt-3" variant="outline" disabled={p.id === CURRENT_PLAN} onClick={() => toast("Plan changes are disabled in this demo", { tone: "info" })}>{p.id === CURRENT_PLAN ? "Your plan" : `Switch to ${p.name}`}</Button></Card></li>
       ))}</ul>
       <h2 className="mt-8 font-display text-xl font-semibold">Invoices (sample)</h2>
-      <div className="relative mt-2 overflow-x-auto rounded-xl border border-border bg-card"><table className="w-full min-w-[360px] text-left text-sm"><caption className="sr-only">Sample invoices</caption><tbody>{INVOICES.map(([id, d, a]) => <tr key={id} className="border-b border-border/60 last:border-0"><th scope="row" className="px-4 py-2.5 font-medium">{id}</th><td>{d}</td><td className="tnum">${a}.00</td><td className="pr-4 text-right"><Badge tone="ok">Paid</Badge></td></tr>)}</tbody></table></div>
+      <div className="relative mt-2 overflow-x-auto rounded-xl border border-border bg-card"><table className="w-full min-w-[360px] text-left text-sm"><caption className="sr-only">Sample invoices</caption><tbody>{INVOICES.map(([id, d, a]) => <tr key={id} className="border-b border-border/60 last:border-0"><th scope="row" className="px-4 py-2.5 font-medium">{id}</th><td className="whitespace-nowrap">{niceDay(d)}</td><td className="tnum">${a}.00</td><td className="pr-4 text-right"><Badge tone="ok">Paid</Badge></td></tr>)}</tbody></table></div>
       <h2 className="mt-8 font-display text-xl font-semibold">What does the AI cost you?</h2>
       <div className="mt-2"><CostPanel /></div>
     </>

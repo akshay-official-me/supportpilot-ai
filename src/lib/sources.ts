@@ -11,7 +11,7 @@ export function sourcesFor(t: TicketRec, run: Run): Source[] {
   const lookup = run.steps.find((s) => s.tool === "lookup_order" && s.ok);
   if (lookup) out.push({ id: "order", kind: "order", title: `Order ${run.orderId ?? ""}`, excerpt: lookup.output });
   const faq = run.steps.find((s) => s.tool === "search_faq" && s.ok);
-  if (faq) out.push({ id: "faq", kind: "faq", title: "Help-centre FAQ", excerpt: faq.output });
+  if (faq) out.push({ id: "faq", kind: "faq", title: "Help-center FAQ", excerpt: faq.output });
   const pol = run.steps.find((s) => s.tool === "check_policy");
   const rule = pol?.output.match(/\[([^\]]+)\]\s*$/)?.[1] ?? "";
   const sec = POLICY.sections.find((x) => x.id === RULE_SECTION[rule]);

@@ -1,4 +1,5 @@
 "use client";
+import { niceDay } from "@/lib/tools";
 import { useState } from "react";
 import { PageHeader, Button, Card, Badge, Field, inputCls, Empty, Dialog } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
@@ -43,7 +44,7 @@ export function KnowledgePage() {
       <input aria-label="Search FAQ" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search FAQ" className={`${inputCls} mb-3 max-w-sm`} />
       {list.length === 0 ? <Empty title="No FAQ matches" body="Clear the search or add a new answer." /> :
         <ul className="space-y-2">{list.map((f) => (
-          <li key={f.id}><Card><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1"><h2 className="text-sm font-semibold">{f.q}</h2><p className="mt-1 text-sm text-muted-foreground">{f.a}</p><p className="mt-1 text-xs text-muted-foreground">Updated {f.updatedAt.slice(0, 10)}</p></div>
+          <li key={f.id}><Card><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1"><h2 className="text-sm font-semibold">{f.q}</h2><p className="mt-1 text-sm text-muted-foreground">{f.a}</p><p className="mt-1 text-xs text-muted-foreground">Updated {niceDay(f.updatedAt.slice(0, 10))}</p></div>
             {edit && <div className="flex gap-1"><Button size="sm" variant="outline" onClick={() => { setErr(null); setDraft(f); }}>Edit<span className="sr-only"> {f.q}</span></Button><Button size="sm" variant="ghost" onClick={() => remove(f)}>Delete<span className="sr-only"> {f.q}</span></Button></div>}</div></Card></li>
         ))}</ul>}
       <h2 className="mt-8 font-display text-xl font-semibold">Policy <Badge>Code, read-only</Badge></h2>

@@ -18,8 +18,8 @@ export const DEMO_USER = "m-priya";
 
 export const MACROS: Macro[] = [
   { id: "mc-1", title: "Ask for order number", uses: 41, body: "Hi {{name}},\n\nThanks for reaching out. Could you send me your order number (it looks like AF-48210)? Then I can look into this straight away.\n\nBest,\nAlder & Finch Support" },
-  { id: "mc-2", title: "Return label sent", uses: 27, body: "Hi {{name}},\n\nI've emailed you a prepaid return label. Once the parcel is scanned at our warehouse your refund goes back to the original payment method within 3–5 business days.\n\nBest,\nAlder & Finch Support" },
-  { id: "mc-3", title: "Carrier delay apology", uses: 19, body: "Hi {{name}},\n\nI'm sorry your parcel is late. I've asked the carrier to trace it and will update you within one business day.\n\nBest,\nAlder & Finch Support" },
+  { id: "mc-2", title: "Return label sent", uses: 27, body: "Hi {{name}},\n\nI've emailed you a prepaid return label. Once the package is scanned at our warehouse your refund goes back to the original payment method within 3–5 business days.\n\nBest,\nAlder & Finch Support" },
+  { id: "mc-3", title: "Carrier delay apology", uses: 19, body: "Hi {{name}},\n\nI'm sorry your package is late. I've asked the carrier to trace it and will update you within one business day.\n\nBest,\nAlder & Finch Support" },
   { id: "mc-4", title: "Warm hand-off to a senior rep", uses: 12, body: "Hi {{name}},\n\nI've passed your message to a senior team member who will follow up personally within one business day.\n\nBest,\nAlder & Finch Support" },
 ];
 
