@@ -9,3 +9,4 @@ Design QA fixes (6 Dec): reply box auto-grows, dark scrollbars; 7/14 days filter
 Next: QA PASS on the v2 deploy; run the README CSP check after each deploy.
 Verified (5 Dec 2026 UTC): redesign live and matches the local build's markup; tests green locally; /data/brand/demo-screens retaken from live. Design QA re-score pending.
 Verified live (6 Dec IST): Design QA fixes deployed and checked in Chromium at 1280/360; demo screens retaken. QA re-score pending.
+Design QA 7 Dec (7.8) fixes: all 5 items, 855950c. 'agent' = AI only, people = support rep; e2e port 4693 (4391 clashed with invoicedesk); state key v4. Gates: 36 unit, 14 e2e + axe. QA re-score pending.
