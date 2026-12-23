@@ -85,7 +85,7 @@ export function Landing() {
         </section>
       </main>
       <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground">
-        Portfolio demo built by Akshay Kumar, available for freelance AI and full-stack projects. MIT license. Sample data only; not a real service.
+        Portfolio demo built by <a className="inline-flex min-h-11 items-center underline" href="https://akshay.ceo/" target="_blank" rel="noopener">Akshay Kumar</a>, available for freelance AI and full-stack projects. MIT license. Sample data only; not a real service.
       </footer>
     </>
   );
